@@ -67,6 +67,8 @@
   .btn-primary{ background: var(--mint); color: #f2fbf9; border-color: var(--mint); font-weight:600; }
   .btn-primary:hover{ background:#0c7a70; color:#f2fbf9; }
   .btn-ghost{ background: transparent; }
+  .btn-danger{ color: var(--red); border-color: var(--red-dim); }
+  .btn-danger:hover{ background: var(--red-dim); border-color: var(--red); color: var(--red); }
 
   .toolbar{
     display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
@@ -78,7 +80,7 @@
   .weeknav{ display:flex; align-items:center; gap:10px; color:var(--text-dim); font-size:12px; }
   .weeknav button{ background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:6px; width:26px; height:26px; cursor:pointer; }
   .weeknav button:hover{ border-color: var(--mint); color: var(--mint); }
-  .weeknav .label{ min-width: 130px; text-align:center; color: var(--text); }
+  .weeknav .label{ min-width: 150px; text-align:center; color: var(--text); }
 
   .card{
     background: var(--surface);
@@ -94,64 +96,62 @@
     margin-bottom: 12px;
     display:flex; align-items:center; justify-content:space-between;
   }
+  .card-title .sub{ font-weight:400; text-transform:none; letter-spacing:0; font-size:11px; }
 
-  /* 12-col fill grid so nothing sits empty */
   .grid12{ display:grid; grid-template-columns: repeat(12,1fr); gap:16px; }
   .col-3{grid-column:span 3;} .col-4{grid-column:span 4;} .col-5{grid-column:span 5;}
   .col-6{grid-column:span 6;} .col-7{grid-column:span 7;} .col-8{grid-column:span 8;} .col-12{grid-column:span 12;}
   @media (max-width: 900px){ .col-3,.col-4,.col-5,.col-6,.col-7,.col-8{ grid-column: span 6; } }
   @media (max-width: 620px){ .col-3,.col-4,.col-5,.col-6,.col-7,.col-8{ grid-column: span 12; } }
 
-  /* Metric tiles */
   .metric{ display:flex; flex-direction:column; gap:4px; }
-  .metric .num{ font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; }
+  .metric .num{ font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; }
   .metric .lbl{ font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; }
 
-  /* Grid table */
+  /* Grid table - compact for 14 columns */
   .grid-scroll{ overflow-x:auto; }
-  table.habit-table{ width:100%; border-collapse: collapse; min-width: 640px; }
-  table.habit-table th{ font-size: 11px; color: var(--text-dim); font-weight:500; text-align:center; padding: 4px 2px 10px; }
-  table.habit-table th.name-col, table.habit-table td.name-col{ text-align:left; padding-left:4px; }
-  table.habit-table td{ text-align:center; vertical-align:middle; padding: 6px 2px; }
-  .habit-name-cell{ display:flex; align-items:center; gap:8px; min-width: 190px; }
-  .habit-emoji{ font-size:16px; }
+  table.habit-table{ width:100%; border-collapse: collapse; min-width: 560px; }
+  table.habit-table th{ font-size: 9.5px; color: var(--text-dim); font-weight:500; text-align:center; padding: 2px 1px 8px; }
+  table.habit-table th.name-col, table.habit-table td.name-col{ text-align:left; padding-left:2px; }
+  table.habit-table td{ text-align:center; vertical-align:middle; padding: 3px 1px; }
+  .habit-name-cell{ display:flex; align-items:center; gap:7px; min-width: 160px; cursor:pointer; border-radius:6px; padding:3px 4px; margin-left:-4px; }
+  .habit-name-cell:hover{ background: var(--surface-2); }
+  .habit-emoji{ font-size:14px; }
   .habit-meta{ display:flex; flex-direction:column; }
-  .habit-meta .n{ font-family:'Space Grotesk',sans-serif; font-size: 13px; font-weight:600; color: var(--text); }
-  .habit-meta .f{ font-size: 10px; color: var(--text-faint); margin-top:1px; }
-  .streak-badge{ display:inline-flex; align-items:center; gap:3px; font-size:11px; color: var(--amber); background: var(--amber-dim); padding: 2px 7px; border-radius: 6px; margin-left:6px; }
-  .row-actions{ display:flex; gap:4px; opacity:0; transition: opacity .15s; }
-  tr:hover .row-actions{ opacity:1; }
-  .icon-btn{ background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:13px; padding:2px 4px; }
-  .icon-btn:hover{ color: var(--mint); }
-  .icon-btn.del:hover{ color: var(--red); }
-  .note-dot{ width:6px; height:6px; border-radius:2px; background: var(--amber); display:inline-block; margin-left:4px; }
+  .habit-meta .n{ font-family:'Space Grotesk',sans-serif; font-size: 12px; font-weight:600; color: var(--text); display:flex; align-items:center; }
+  .habit-meta .f{ font-size: 9px; color: var(--text-faint); margin-top:1px; }
+  .streak-badge{ display:inline-flex; align-items:center; gap:3px; font-size:10px; color: var(--amber); background: var(--amber-dim); padding: 1px 6px; border-radius: 6px; margin-left:6px; }
+  .edit-hint{ margin-left:auto; color: var(--text-faint); font-size:11px; opacity:0; transition:opacity .15s; padding-left:6px; }
+  tr:hover .edit-hint{ opacity:1; }
 
   .cell{
-    width: 34px; height: 34px; border-radius: 6px;
+    width: 26px; height: 26px; border-radius: 5px;
     display:inline-flex; align-items:center; justify-content:center;
     cursor:pointer; border: 1px solid var(--border); background: var(--surface-2);
-    color: transparent; font-size: 15px; transition: all .12s ease; user-select:none;
+    color: transparent; font-size: 12px; transition: all .12s ease; user-select:none;
   }
   .cell:hover{ border-color: var(--mint); }
   .cell.done{ background: var(--mint-dim); border-color: var(--mint); color: var(--mint); }
-  .cell.notdue{ cursor: default; background: transparent; border-color: transparent; color: var(--text-faint); font-size: 10px; }
+  .cell.notdue{ cursor: default; background: transparent; border-color: transparent; color: var(--text-faint); font-size: 9px; }
   .cell.notdue:hover{ border-color: transparent; }
   .cell.today{ box-shadow: 0 0 0 1px var(--amber); }
 
   .weekday-hd{ font-weight:600; }
   .weekday-hd.today{ color: var(--amber); }
+  .weekday-hd .dnum{ font-size:8.5px; color:var(--text-faint); display:block; }
+  .note-dot{ width:5px; height:5px; border-radius:2px; background: var(--amber); display:inline-block; margin-top:1px; }
 
   /* Month heatmap */
   .month-row{ display:flex; align-items:center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); }
   .month-row:last-child{ border-bottom:none; }
-  .month-row .habit-name-cell{ min-width: 190px; }
+  .month-row .habit-name-cell{ min-width: 190px; cursor:pointer; }
   .heatmap{ display:flex; gap:3px; flex-wrap:wrap; flex:1; }
   .hm-cell{ width:14px; height:14px; border-radius:3px; background: var(--surface-2); border:1px solid var(--border); }
   .hm-cell.done{ background: var(--mint); border-color: var(--mint); }
   .hm-cell.notdue{ background: transparent; border-color: transparent; }
   .hm-cell.future{ opacity: 0.3; }
 
-  /* Add habit panel */
+  /* Add/Edit habit panel */
   .panel{ display:none; background: var(--surface-2); border: 1px solid var(--mint); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
   .panel.open{ display:block; }
   .panel-title{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; margin-bottom:14px; color:var(--mint); }
@@ -167,22 +167,22 @@
   .days-picker{ display:flex; gap:5px; flex-wrap:wrap; }
   .day-chip{ width:32px; height:32px; border-radius:6px; border:1px solid var(--border); background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:11px; cursor:pointer; color:var(--text-dim); }
   .day-chip.sel{ background: var(--mint-dim); border-color: var(--mint); color: var(--mint); }
-  .panel-actions{ display:flex; gap:10px; margin-top:6px; }
+  .panel-actions{ display:flex; gap:10px; margin-top:6px; justify-content:space-between; }
+  .panel-actions-left{ display:flex; gap:10px; }
 
   /* Donut */
   .donut-wrap{ display:flex; align-items:center; justify-content:center; gap:18px; height:100%; }
   .donut-num{ font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; }
   .donut-sub{ font-size:11px; color:var(--text-dim); margin-top:2px;}
 
-  /* Bars (daily + trend) */
-  .bars{ display:flex; align-items:flex-end; gap:8px; height:130px; }
-  .bar-col{ display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; height:100%; justify-content:flex-end; }
-  .bar{ width:100%; max-width:26px; background: var(--mint); border-radius:4px 4px 2px 2px; transition: height .3s ease; min-height:2px; }
+  /* Bars */
+  .bars{ display:flex; align-items:flex-end; gap:5px; height:130px; }
+  .bar-col{ display:flex; flex-direction:column; align-items:center; gap:5px; flex:1; height:100%; justify-content:flex-end; min-width:0; }
+  .bar{ width:100%; max-width:20px; background: var(--mint); border-radius:3px 3px 2px 2px; transition: height .3s ease; min-height:2px; }
   .bar.alt{ background: var(--amber); }
-  .bar-label{ font-size:10px; color:var(--text-dim); }
-  .bar-pct{ font-size:10px; color:var(--text-faint); }
+  .bar-label{ font-size:9px; color:var(--text-dim); }
+  .bar-pct{ font-size:9px; color:var(--text-faint); }
 
-  /* Horizontal habit completion bars */
   .hbar-row{ display:flex; align-items:center; gap:10px; padding:7px 0; font-size:12px; }
   .hbar-row .lbl{ min-width: 140px; color: var(--text); display:flex; align-items:center; gap:6px; }
   .hbar-track{ flex:1; height:9px; background: var(--surface-2); border-radius:5px; overflow:hidden; border:1px solid var(--border); }
@@ -204,7 +204,7 @@
   .daynote-tile .dhd{ font-size:10px; color:var(--text-dim); display:flex; justify-content:space-between; }
   .daynote-tile .dhd .d{ font-weight:600; color: var(--text); }
   .daynote-tile.today{ border-color: var(--amber); }
-  .daynote-tile textarea{ width:100%; min-height:64px; resize:vertical; background: var(--surface); border:1px solid var(--border); border-radius:5px; padding:6px; font-family:'IBM Plex Mono',monospace; font-size:11px; color: var(--text); }
+  .daynote-tile textarea{ width:100%; min-height:58px; resize:vertical; background: var(--surface); border:1px solid var(--border); border-radius:5px; padding:6px; font-family:'IBM Plex Mono',monospace; font-size:11px; color: var(--text); }
   .daynote-tile textarea:focus{ outline:none; border-color: var(--mint); }
 
   .empty{ color: var(--text-dim); font-size:13px; text-align:center; padding: 26px 10px; }
@@ -230,7 +230,7 @@
   </header>
 
   <div id="addPanel" class="panel">
-    <div class="panel-title">new habit</div>
+    <div class="panel-title" id="panelTitle">new habit</div>
     <div class="form-row">
       <div class="field emoji-field" style="flex:0;">
         <label>icon</label>
@@ -269,19 +269,22 @@
       </div>
     </div>
     <div class="panel-actions">
-      <button class="btn btn-primary" id="saveHabitBtn">save habit</button>
-      <button class="btn btn-ghost" id="cancelHabitBtn">cancel</button>
+      <div class="panel-actions-left">
+        <button class="btn btn-primary" id="saveHabitBtn">save habit</button>
+        <button class="btn btn-ghost" id="cancelHabitBtn">cancel</button>
+      </div>
+      <button class="btn btn-danger" id="deleteHabitBtn" style="display:none;">remove habit</button>
     </div>
   </div>
 
   <div class="toolbar">
     <div class="tabs">
-      <div class="tab active" data-view="week">week</div>
+      <div class="tab active" data-view="week">14-day</div>
       <div class="tab" data-view="month">month</div>
     </div>
     <div class="weeknav" id="weeknav">
       <button id="prevWeek">‹</button>
-      <span class="label" id="weekLabel">this week</span>
+      <span class="label" id="weekLabel">this period</span>
       <button id="nextWeek">›</button>
     </div>
   </div>
@@ -290,21 +293,19 @@
     <div id="gridArea"></div>
   </div>
 
-  <!-- Metric tiles -->
   <div class="grid12" id="metricsRow"></div>
 
-  <!-- Analytics: donut+daily, habit completion, weekly trend, streaks -->
   <div class="grid12">
     <div class="card col-5">
-      <div class="card-title">week completion</div>
+      <div class="card-title">period completion</div>
       <div class="donut-wrap" id="donutWrap"></div>
     </div>
     <div class="card col-7">
-      <div class="card-title">daily completion %</div>
+      <div class="card-title">daily completion % <span class="sub">14 days</span></div>
       <div class="bars" id="barsArea"></div>
     </div>
     <div class="card col-7">
-      <div class="card-title">habit completion — this week</div>
+      <div class="card-title">habit completion — this period</div>
       <div id="habitBars"></div>
     </div>
     <div class="card col-5">
@@ -317,14 +318,13 @@
     </div>
   </div>
 
-  <!-- Notes -->
   <div class="card">
     <div class="card-title">general notes</div>
     <textarea class="notes-general" id="generalNotes" placeholder="Anything on your mind — plans, reminders, reflections..."></textarea>
   </div>
 
   <div class="card">
-    <div class="card-title">day notes <span style="font-weight:400; text-transform:none; letter-spacing:0;" id="daynotesRangeLbl"></span></div>
+    <div class="card-title">day notes <span class="sub" id="daynotesRangeLbl"></span></div>
     <div class="daynotes-grid" id="daynotesGrid"></div>
   </div>
 
@@ -333,8 +333,9 @@
 
 <script>
 (function(){
-  const STORAGE_KEY = 'ht_data_v2';
+  const STORAGE_KEY = 'ht_data_v3';
   const DAY_LABELS_SHORT = ['S','M','T','W','T','F','S'];
+  const PERIOD_DAYS = 14;
 
   let state = {
     habits: [],
@@ -342,7 +343,8 @@
     notes: { general: '', daily: {} }
   };
   let currentView = 'week';
-  let weekOffset = 0;
+  let periodOffset = 0;   // steps of 14 days, for grid/donut/bars/notes
+  let editingHabitId = null;
 
   function todayStr(){ return fmt(new Date()); }
   function fmt(d){
@@ -457,9 +459,21 @@
     return streak;
   }
 
+  // 7-day calendar week stats — used only for the real weekly trend chart
   function computeWeekStats(offsetWeeks){
     const ws = addDays(startOfWeek(new Date()), offsetWeeks*7);
     const days = Array.from({length:7}, (_,i)=> addDays(ws,i));
+    let totalDue=0, totalDone=0;
+    days.forEach(d=>{
+      state.habits.forEach(h=>{ if(isDue(h,d)){ totalDue++; if(isDone(h.id, fmt(d))) totalDone++; } });
+    });
+    return { totalDue, totalDone, pct: totalDue? Math.round(totalDone/totalDue*100):0 };
+  }
+
+  // 14-day period stats — used for the main grid, donut, bars, metrics, notes
+  function computePeriodStats(offsetPeriods){
+    const ps = addDays(startOfWeek(new Date()), offsetPeriods*PERIOD_DAYS);
+    const days = Array.from({length:PERIOD_DAYS}, (_,i)=> addDays(ps,i));
     let totalDue=0, totalDone=0;
     const perDay = days.map(d=>{
       let due=0, done=0;
@@ -467,7 +481,7 @@
       totalDue+=due; totalDone+=done;
       return {due,done, pct: due? Math.round(done/due*100):0, date:d};
     });
-    return { perDay, totalDue, totalDone, pct: totalDue? Math.round(totalDone/totalDue*100):0, weekStart: ws };
+    return { perDay, totalDue, totalDone, pct: totalDue? Math.round(totalDone/totalDue*100):0, periodStart: ps };
   }
 
   function escapeHtml(s){
@@ -477,8 +491,8 @@
   // ---------- RENDER ----------
   function render(){
     renderPanelFreqFields();
-    renderWeekLabel();
-    if(currentView === 'week') renderWeekGrid(); else renderMonthGrid();
+    renderPeriodLabel();
+    if(currentView === 'week') renderPeriodGrid(); else renderMonthGrid();
     renderMetrics();
     renderStats();
     renderHabitBars();
@@ -488,44 +502,42 @@
     document.getElementById('weeknav').style.visibility = currentView==='week' ? 'visible' : 'hidden';
   }
 
-  function renderWeekLabel(){
-    const ws = addDays(startOfWeek(new Date()), weekOffset*7);
-    const we = addDays(ws,6);
+  function renderPeriodLabel(){
+    const ps = addDays(startOfWeek(new Date()), periodOffset*PERIOD_DAYS);
+    const pe = addDays(ps, PERIOD_DAYS-1);
     const opts = {month:'short', day:'numeric'};
     document.getElementById('weekLabel').textContent =
-      (weekOffset===0 ? 'this week · ' : '') + ws.toLocaleDateString('en-US',opts) + ' – ' + we.toLocaleDateString('en-US',opts);
+      (periodOffset===0 ? 'current · ' : '') + ps.toLocaleDateString('en-US',opts) + ' – ' + pe.toLocaleDateString('en-US',opts);
   }
 
-  function renderWeekGrid(){
+  function renderPeriodGrid(){
     const area = document.getElementById('gridArea');
     if(state.habits.length === 0){
       area.innerHTML = `<div class="empty"><span class="big">◌</span>no habits yet — add your first one above</div>`;
       return;
     }
-    const ws = addDays(startOfWeek(new Date()), weekOffset*7);
-    const days = Array.from({length:7}, (_,i)=> addDays(ws,i));
+    const ps = addDays(startOfWeek(new Date()), periodOffset*PERIOD_DAYS);
+    const days = Array.from({length:PERIOD_DAYS}, (_,i)=> addDays(ps,i));
     const tds = todayStr();
 
     let html = `<div class="grid-scroll"><table class="habit-table"><thead><tr><th class="name-col">habit</th>`;
     days.forEach(d=>{
       const isToday = fmt(d)===tds;
       const hasNote = !!(state.notes.daily[fmt(d)] && state.notes.daily[fmt(d)].trim());
-      html += `<th class="${isToday?'weekday-hd today':'weekday-hd'}">${DAY_LABELS_SHORT[d.getDay()]}<br><span style="font-size:9px;color:var(--text-faint);">${d.getDate()}</span>${hasNote?'<span class="note-dot" title="has a note"></span>':''}</th>`;
+      html += `<th class="${isToday?'weekday-hd today':'weekday-hd'}">${DAY_LABELS_SHORT[d.getDay()]}<span class="dnum">${d.getDate()}</span>${hasNote?'<span class="note-dot" title="has a note"></span>':''}</th>`;
     });
     html += `</tr></thead><tbody>`;
 
     state.habits.forEach(h=>{
       const streak = computeStreak(h);
       html += `<tr><td class="name-col">
-        <div class="habit-name-cell">
+        <div class="habit-name-cell" data-edit="${h.id}" title="click to edit">
           <span class="habit-emoji">${h.emoji}</span>
           <div class="habit-meta">
             <span class="n">${escapeHtml(h.name)}${streak>0?`<span class="streak-badge">🔥${streak}</span>`:''}</span>
             <span class="f">${freqLabel(h.freq)}</span>
           </div>
-          <div class="row-actions">
-            <button class="icon-btn del" data-del="${h.id}" title="remove">✕</button>
-          </div>
+          <span class="edit-hint">✎ edit</span>
         </div>
       </td>`;
       days.forEach(d=>{
@@ -552,13 +564,8 @@
         render();
       });
     });
-    area.querySelectorAll('[data-del]').forEach(el=>{
-      el.addEventListener('click', ()=>{
-        if(confirm('Remove this habit? Its history will be kept but hidden.')){
-          state.habits = state.habits.filter(h=>h.id !== el.getAttribute('data-del'));
-          save(); render();
-        }
-      });
+    area.querySelectorAll('[data-edit]').forEach(el=>{
+      el.addEventListener('click', ()=> openEditPanel(el.getAttribute('data-edit')));
     });
   }
 
@@ -574,7 +581,7 @@
     state.habits.forEach(h=>{
       const streak = computeStreak(h);
       html += `<div class="month-row">
-        <div class="habit-name-cell">
+        <div class="habit-name-cell" data-edit="${h.id}" title="click to edit">
           <span class="habit-emoji">${h.emoji}</span>
           <div class="habit-meta">
             <span class="n">${escapeHtml(h.name)}${streak>0?`<span class="streak-badge">🔥${streak}</span>`:''}</span>
@@ -595,10 +602,13 @@
       html += `</div></div>`;
     });
     area.innerHTML = html;
+    area.querySelectorAll('[data-edit]').forEach(el=>{
+      el.addEventListener('click', ()=> openEditPanel(el.getAttribute('data-edit')));
+    });
   }
 
   function renderMetrics(){
-    const week = computeWeekStats(weekOffset);
+    const period = computePeriodStats(periodOffset);
     const todayD = new Date();
     let dueToday=0, doneToday=0;
     state.habits.forEach(h=>{ if(isDue(h,todayD)){ dueToday++; if(isDone(h.id, todayStr())) doneToday++; } });
@@ -607,7 +617,7 @@
 
     const tiles = [
       {num: todayPct+'%', lbl:'today'},
-      {num: week.pct+'%', lbl:'this week'},
+      {num: period.pct+'%', lbl:'this period'},
       {num: bestStreak, lbl:'best streak'},
       {num: state.habits.length, lbl:'active habits'},
     ];
@@ -620,9 +630,9 @@
   }
 
   function renderStats(){
-    const week = computeWeekStats(currentView==='week'?weekOffset:0);
+    const period = computePeriodStats(periodOffset);
     const r=44, c=2*Math.PI*r;
-    const dash = c*week.pct/100;
+    const dash = c*period.pct/100;
     document.getElementById('donutWrap').innerHTML = `
       <svg width="112" height="112" viewBox="0 0 112 112">
         <circle cx="56" cy="56" r="${r}" stroke="var(--border)" stroke-width="9" fill="none"/>
@@ -630,27 +640,27 @@
           stroke-dasharray="${dash} ${c-dash}" stroke-linecap="round" transform="rotate(-90 56 56)"/>
       </svg>
       <div>
-        <div class="donut-num">${week.pct}%</div>
-        <div class="donut-sub">${week.totalDone}/${week.totalDue} completed</div>
-        <div class="donut-sub">this week</div>
+        <div class="donut-num">${period.pct}%</div>
+        <div class="donut-sub">${period.totalDone}/${period.totalDue} completed</div>
+        <div class="donut-sub">this period</div>
       </div>
     `;
 
     const tds = todayStr();
-    document.getElementById('barsArea').innerHTML = week.perDay.map(p=>{
+    document.getElementById('barsArea').innerHTML = period.perDay.map(p=>{
       const isToday = fmt(p.date)===tds;
       const h = Math.max(p.pct,3);
       return `<div class="bar-col">
         <span class="bar-pct">${p.due? p.pct+'%':'–'}</span>
         <div class="bar" style="height:${h}%;"></div>
-        <span class="bar-label" style="${isToday?'color:var(--amber);font-weight:600;':''}">${DAY_LABELS_SHORT[p.date.getDay()]}</span>
+        <span class="bar-label" style="${isToday?'color:var(--amber);font-weight:600;':''}">${p.date.getDate()}</span>
       </div>`;
     }).join('');
   }
 
   function renderHabitBars(){
-    const week = computeWeekStats(currentView==='week'?weekOffset:0);
-    const days = week.perDay.map(p=>p.date);
+    const period = computePeriodStats(periodOffset);
+    const days = period.perDay.map(p=>p.date);
     const el = document.getElementById('habitBars');
     if(state.habits.length===0){ el.innerHTML = `<div class="empty">no habits yet</div>`; return; }
     el.innerHTML = state.habits.map(h=>{
@@ -696,12 +706,12 @@
     const gn = document.getElementById('generalNotes');
     if(document.activeElement !== gn) gn.value = state.notes.general || '';
 
-    const ws = addDays(startOfWeek(new Date()), weekOffset*7);
-    const days = Array.from({length:7}, (_,i)=> addDays(ws,i));
-    const we = addDays(ws,6);
+    const ps = addDays(startOfWeek(new Date()), periodOffset*PERIOD_DAYS);
+    const days = Array.from({length:PERIOD_DAYS}, (_,i)=> addDays(ps,i));
+    const pe = addDays(ps, PERIOD_DAYS-1);
     const opts = {month:'short', day:'numeric'};
     document.getElementById('daynotesRangeLbl').textContent =
-      '(' + ws.toLocaleDateString('en-US',opts) + ' – ' + we.toLocaleDateString('en-US',opts) + ')';
+      '(' + ps.toLocaleDateString('en-US',opts) + ' – ' + pe.toLocaleDateString('en-US',opts) + ')';
 
     const tds = todayStr();
     const grid = document.getElementById('daynotesGrid');
@@ -729,7 +739,7 @@
     save();
   });
 
-  // ---------- ADD HABIT PANEL ----------
+  // ---------- ADD / EDIT HABIT PANEL ----------
   const daysPicker = document.getElementById('f-days-picker');
   let selectedDays = new Set([1,3,5]);
   function renderDaysPicker(){
@@ -754,11 +764,56 @@
   }
   document.getElementById('f-freq').addEventListener('change', renderPanelFreqFields);
 
-  document.getElementById('addHabitBtn').addEventListener('click', ()=>{
+  function openAddPanel(){
+    editingHabitId = null;
+    document.getElementById('panelTitle').textContent = 'new habit';
+    document.getElementById('saveHabitBtn').textContent = 'save habit';
+    document.getElementById('deleteHabitBtn').style.display = 'none';
+    document.getElementById('f-emoji').value = '✅';
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-freq').value = 'daily';
+    document.getElementById('f-n').value = 3;
+    document.getElementById('f-count').value = 3;
+    selectedDays = new Set([1,3,5]);
+    renderDaysPicker();
+    renderPanelFreqFields();
     document.getElementById('addPanel').classList.add('open');
-  });
+    document.getElementById('addPanel').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function openEditPanel(habitId){
+    const h = state.habits.find(x=>x.id===habitId);
+    if(!h) return;
+    editingHabitId = habitId;
+    document.getElementById('panelTitle').textContent = 'edit habit';
+    document.getElementById('saveHabitBtn').textContent = 'save changes';
+    document.getElementById('deleteHabitBtn').style.display = 'inline-flex';
+    document.getElementById('f-emoji').value = h.emoji;
+    document.getElementById('f-name').value = h.name;
+    document.getElementById('f-freq').value = h.freq.type;
+    if(h.freq.type === 'days') selectedDays = new Set(h.freq.days);
+    else selectedDays = new Set([1,3,5]);
+    document.getElementById('f-n').value = h.freq.type==='every_n' ? h.freq.n : 3;
+    document.getElementById('f-count').value = h.freq.type==='weekly_count' ? h.freq.count : 3;
+    renderDaysPicker();
+    renderPanelFreqFields();
+    document.getElementById('addPanel').classList.add('open');
+    document.getElementById('addPanel').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  document.getElementById('addHabitBtn').addEventListener('click', openAddPanel);
   document.getElementById('cancelHabitBtn').addEventListener('click', ()=>{
     document.getElementById('addPanel').classList.remove('open');
+  });
+  document.getElementById('deleteHabitBtn').addEventListener('click', ()=>{
+    if(!editingHabitId) return;
+    if(confirm('Remove this habit? Its history will be kept but hidden.')){
+      state.habits = state.habits.filter(h=>h.id !== editingHabitId);
+      save();
+      editingHabitId = null;
+      document.getElementById('addPanel').classList.remove('open');
+      render();
+    }
   });
   document.getElementById('saveHabitBtn').addEventListener('click', ()=>{
     const name = document.getElementById('f-name').value.trim();
@@ -771,14 +826,23 @@
     else if(freqType==='every_n') freq = {type:'every_n', n: parseInt(document.getElementById('f-n').value)||3, anchor: todayStr()};
     else freq = {type:'weekly_count', count: parseInt(document.getElementById('f-count').value)||3};
 
-    state.habits.push({ id: uid(), emoji, name, freq, createdAt: todayStr() });
+    if(editingHabitId){
+      const h = state.habits.find(x=>x.id===editingHabitId);
+      if(h){
+        h.emoji = emoji; h.name = name;
+        if(freq.type === 'every_n' && h.freq.type === 'every_n') freq.anchor = h.freq.anchor;
+        h.freq = freq;
+      }
+    } else {
+      state.habits.push({ id: uid(), emoji, name, freq, createdAt: todayStr() });
+    }
     save();
-    document.getElementById('f-name').value='';
+    editingHabitId = null;
     document.getElementById('addPanel').classList.remove('open');
     render();
   });
 
-  // ---------- TABS + WEEK NAV ----------
+  // ---------- TABS + NAV ----------
   document.querySelectorAll('.tab').forEach(t=>{
     t.addEventListener('click', ()=>{
       document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
@@ -787,8 +851,8 @@
       render();
     });
   });
-  document.getElementById('prevWeek').addEventListener('click', ()=>{ weekOffset--; render(); });
-  document.getElementById('nextWeek').addEventListener('click', ()=>{ if(weekOffset<0){weekOffset++; render();} });
+  document.getElementById('prevWeek').addEventListener('click', ()=>{ periodOffset--; render(); });
+  document.getElementById('nextWeek').addEventListener('click', ()=>{ if(periodOffset<0){periodOffset++; render();} });
 
   load();
 })();
