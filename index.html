@@ -108,7 +108,6 @@
   .metric .num{ font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; }
   .metric .lbl{ font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; }
 
-  /* Grid table - compact for 14 columns */
   .grid-scroll{ overflow-x:auto; }
   table.habit-table{ width:100%; border-collapse: collapse; min-width: 560px; }
   table.habit-table th{ font-size: 9.5px; color: var(--text-dim); font-weight:500; text-align:center; padding: 2px 1px 8px; }
@@ -141,7 +140,6 @@
   .weekday-hd .dnum{ font-size:8.5px; color:var(--text-faint); display:block; }
   .note-dot{ width:5px; height:5px; border-radius:2px; background: var(--amber); display:inline-block; margin-top:1px; }
 
-  /* Month heatmap */
   .month-row{ display:flex; align-items:center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); }
   .month-row:last-child{ border-bottom:none; }
   .month-row .habit-name-cell{ min-width: 190px; cursor:pointer; }
@@ -151,7 +149,6 @@
   .hm-cell.notdue{ background: transparent; border-color: transparent; }
   .hm-cell.future{ opacity: 0.3; }
 
-  /* Add/Edit habit panel */
   .panel{ display:none; background: var(--surface-2); border: 1px solid var(--mint); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
   .panel.open{ display:block; }
   .panel-title{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; margin-bottom:14px; color:var(--mint); }
@@ -170,12 +167,10 @@
   .panel-actions{ display:flex; gap:10px; margin-top:6px; justify-content:space-between; }
   .panel-actions-left{ display:flex; gap:10px; }
 
-  /* Donut */
   .donut-wrap{ display:flex; align-items:center; justify-content:center; gap:18px; height:100%; }
   .donut-num{ font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; }
   .donut-sub{ font-size:11px; color:var(--text-dim); margin-top:2px;}
 
-  /* Bars */
   .bars{ display:flex; align-items:flex-end; gap:5px; height:130px; }
   .bar-col{ display:flex; flex-direction:column; align-items:center; gap:5px; flex:1; height:100%; justify-content:flex-end; min-width:0; }
   .bar{ width:100%; max-width:20px; background: var(--mint); border-radius:3px 3px 2px 2px; transition: height .3s ease; min-height:2px; }
@@ -194,7 +189,6 @@
   .streak-item:last-child{ border-bottom:none; }
   .streak-item .flame{ color: var(--amber); }
 
-  /* Notes */
   textarea.notes-general{ width:100%; min-height: 74px; resize: vertical; background: var(--surface-2); border:1px solid var(--border); border-radius:7px; padding:10px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color: var(--text); }
   textarea.notes-general:focus{ outline:none; border-color: var(--mint); }
   .daynotes-grid{ display:grid; grid-template-columns: repeat(7, 1fr); gap:10px; }
@@ -214,6 +208,61 @@
 
   ::-webkit-scrollbar{ height:8px; width:8px; }
   ::-webkit-scrollbar-thumb{ background: var(--border); border-radius:4px; }
+
+  /* ---------- Sidebar (timetable) ---------- */
+  #sidebarOverlay{ position:fixed; inset:0; background:rgba(20,24,20,0.32); opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:40; }
+  #sidebarOverlay.open{ opacity:1; pointer-events:auto; }
+  #sidebar{
+    position:fixed; top:0; right:0; height:100vh; width:420px; max-width:92vw;
+    background: var(--surface); border-left:1px solid var(--border);
+    box-shadow:-10px 0 26px rgba(20,24,20,0.10);
+    transform:translateX(100%); transition:transform .25s ease;
+    z-index:41; display:flex; flex-direction:column;
+  }
+  #sidebar.open{ transform:translateX(0); }
+  .sidebar-head{ display:flex; justify-content:space-between; align-items:center; padding:16px 18px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .sidebar-head h2{ font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700; }
+  .sidebar-scroll{ flex:1; overflow-y:auto; padding:18px; }
+
+  .tt-section{ margin-bottom:30px; }
+  .tt-section:last-child{ margin-bottom:6px; }
+  .tt-title{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12.5px; letter-spacing:0.09em;
+    color: var(--text); text-transform:uppercase; margin-bottom:12px; padding-bottom:9px;
+    border-bottom:2px solid var(--mint-dim);
+  }
+  .tt-img-wrap{ border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--surface-2); }
+  .tt-img-wrap img{ width:100%; display:block; }
+  .tt-img-fallback{ padding:34px 14px; text-align:center; color:var(--text-dim); font-size:11.5px; line-height:1.6; }
+  .tt-img-fallback code{ background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
+
+  .tt-days{ display:flex; flex-direction:column; gap:9px; margin-bottom:16px; }
+  .tt-day{ border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .tt-day.today{ border-color: var(--amber); }
+  .tt-day-hd{ background:var(--surface-2); font-size:10.5px; font-weight:600; letter-spacing:0.05em; padding:6px 10px; display:flex; justify-content:space-between; }
+  .tt-day.today .tt-day-hd{ background: var(--amber-dim); color: var(--amber); }
+  .tt-slots{ display:flex; flex-direction:column; min-height:44px; transition: background .12s; }
+  .tt-slots.dragover{ background: var(--mint-dim); }
+  .tt-chip{
+    flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:7px 10px; font-size:10.5px; border-top:1px solid var(--border);
+    background: var(--surface); cursor:grab; line-height:1.3;
+  }
+  .tt-slots .tt-chip:first-child{ border-top:none; }
+  .tt-chip .x{ cursor:pointer; color:var(--text-faint); font-size:12px; flex-shrink:0; }
+  .tt-chip .x:hover{ color: var(--red); }
+  .tt-empty-hint{ font-size:10px; color:var(--text-faint); padding:12px; text-align:center; }
+
+  .tt-pool-title{ font-size:10.5px; color:var(--text-dim); margin: 4px 0 8px; text-transform:uppercase; letter-spacing:0.05em; }
+  .tt-pool{ display:flex; flex-wrap:wrap; gap:6px; padding:10px; border:1px dashed var(--border); border-radius:8px; background:var(--surface-2); transition: background .12s; }
+  .tt-pool.dragover{ background: var(--red-dim); }
+  .tt-pool-chip{ background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:6px 9px; font-size:10px; cursor:grab; user-select:none; }
+  .tt-pool-chip:hover{ border-color: var(--mint); color: var(--mint); }
+  .tt-add-subject{ display:flex; gap:6px; margin-top:9px; }
+  .tt-add-subject input{ flex:1; font-size:11px; padding:7px 9px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text); font-family:'IBM Plex Mono',monospace; }
+  .tt-add-subject input:focus{ outline:none; border-color: var(--mint); }
+  .tt-add-subject button{ font-size:11px; padding:7px 11px; }
+  .tt-hint{ font-size:10.5px; color: var(--text-faint); margin-top:8px; line-height:1.5; }
 </style>
 </head>
 <body>
@@ -225,6 +274,7 @@
       <p>// every checkmark is a data point</p>
     </div>
     <div class="header-actions">
+      <button class="btn" id="openSidebarBtn">🗓 timetable</button>
       <button class="btn btn-primary" id="addHabitBtn">+ add habit</button>
     </div>
   </header>
@@ -331,19 +381,69 @@
   <footer>data saved to this browser · yours only</footer>
 </div>
 
+<div id="sidebarOverlay"></div>
+<aside id="sidebar">
+  <div class="sidebar-head">
+    <h2 class="display">timetable</h2>
+    <button class="btn btn-ghost" id="closeSidebarBtn">✕ close</button>
+  </div>
+  <div class="sidebar-scroll">
+
+    <div class="tt-section">
+      <div class="tt-title">College Timetable</div>
+      <div class="tt-img-wrap">
+        <img id="ttImg" src="timetable.png" alt="College timetable"
+             onerror="this.style.display='none'; document.getElementById('ttImgFallback').style.display='block';">
+        <div id="ttImgFallback" class="tt-img-fallback" style="display:none;">
+          No <code>timetable.png</code> found yet.<br>Add a file named <code>timetable.png</code> next to <code>index.html</code> in your repo and it'll show up here.
+        </div>
+      </div>
+    </div>
+
+    <div class="tt-section">
+      <div class="tt-title">My Timetable</div>
+      <div class="tt-days" id="ttDays"></div>
+      <div class="tt-pool-title">subjects to be studied — drag onto a day</div>
+      <div class="tt-pool" id="ttPool"></div>
+      <div class="tt-add-subject">
+        <input type="text" id="ttNewSubject" placeholder="Add a custom subject...">
+        <button class="btn" id="ttAddSubjectBtn">+ add</button>
+      </div>
+      <div class="tt-hint">drag a subject chip onto a day · drag a placed chip back onto the pool (or tap ✕) to remove it</div>
+    </div>
+
+  </div>
+</aside>
+
 <script>
 (function(){
   const STORAGE_KEY = 'ht_data_v3';
   const DAY_LABELS_SHORT = ['S','M','T','W','T','F','S'];
   const PERIOD_DAYS = 14;
+  const TT_DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat'];
+  const TT_FULL = {Mon:'MONDAY',Tue:'TUESDAY',Wed:'WEDNESDAY',Thu:'THURSDAY',Fri:'FRIDAY',Sat:'SATURDAY'};
+  const TT_JS_MAP = {1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri',6:'Sat'};
+  const DEFAULT_SUBJECTS = [
+    'ENVIRONMENTAL STUDIES',
+    'HUMAN RIGHTS AND CONSTITUTION (MLC)',
+    'COMPUTATIONAL MATHEMATICS - I',
+    'UNIVERSAL HUMAN VALUES AND PROFESSIONAL ETHICS (MLC)',
+    'APPLIED CHEMISTRY FOR ENGINEERS',
+    'FUNDAMENTALS OF ELECTRICAL ENGINEERING',
+    'PROGRAMMING FOR PROBLEM SOLVING',
+    'ENGINEERING MECHANICS & SMART BUILDING',
+    'COMPUTER AIDED ENGINEERING GRAPHICS',
+    'PROGRAMMING FOR PROBLEM SOLVING LAB'
+  ];
 
   let state = {
     habits: [],
     completions: {},
-    notes: { general: '', daily: {} }
+    notes: { general: '', daily: {} },
+    timetable: null
   };
   let currentView = 'week';
-  let periodOffset = 0;   // steps of 14 days, for grid/donut/bars/notes
+  let periodOffset = 0;
   let editingHabitId = null;
 
   function todayStr(){ return fmt(new Date()); }
@@ -371,6 +471,11 @@
       { id: uid(), emoji:'📚', name:'DSA Problems', freq:{type:'weekly_count', count:4}, createdAt: todayStr() },
     ];
   }
+  function defaultTimetable(){
+    const days = {};
+    TT_DAYS.forEach(k=> days[k] = []);
+    return { pool: DEFAULT_SUBJECTS.slice(), days };
+  }
 
   function load(){
     try{
@@ -378,15 +483,19 @@
       if(raw){
         state = JSON.parse(raw);
         if(!state.notes) state.notes = { general:'', daily:{} };
+        if(!state.timetable) state.timetable = defaultTimetable();
+        TT_DAYS.forEach(k=>{ if(!state.timetable.days[k]) state.timetable.days[k] = []; });
+        if(!state.timetable.pool) state.timetable.pool = DEFAULT_SUBJECTS.slice();
       } else {
-        state = { habits: defaultHabits(), completions: {}, notes:{general:'', daily:{}} };
+        state = { habits: defaultHabits(), completions: {}, notes:{general:'', daily:{}}, timetable: defaultTimetable() };
         save();
       }
     }catch(e){
-      state = { habits: defaultHabits(), completions: {}, notes:{general:'', daily:{}} };
+      state = { habits: defaultHabits(), completions: {}, notes:{general:'', daily:{}}, timetable: defaultTimetable() };
       try{ save(); }catch(e2){}
     }
     render();
+    renderTimetable();
   }
   function save(){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -459,7 +568,6 @@
     return streak;
   }
 
-  // 7-day calendar week stats — used only for the real weekly trend chart
   function computeWeekStats(offsetWeeks){
     const ws = addDays(startOfWeek(new Date()), offsetWeeks*7);
     const days = Array.from({length:7}, (_,i)=> addDays(ws,i));
@@ -470,7 +578,6 @@
     return { totalDue, totalDone, pct: totalDue? Math.round(totalDone/totalDue*100):0 };
   }
 
-  // 14-day period stats — used for the main grid, donut, bars, metrics, notes
   function computePeriodStats(offsetPeriods){
     const ps = addDays(startOfWeek(new Date()), offsetPeriods*PERIOD_DAYS);
     const days = Array.from({length:PERIOD_DAYS}, (_,i)=> addDays(ps,i));
@@ -488,7 +595,6 @@
     return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  // ---------- RENDER ----------
   function render(){
     renderPanelFreqFields();
     renderPeriodLabel();
@@ -739,7 +845,6 @@
     save();
   });
 
-  // ---------- ADD / EDIT HABIT PANEL ----------
   const daysPicker = document.getElementById('f-days-picker');
   let selectedDays = new Set([1,3,5]);
   function renderDaysPicker(){
@@ -842,7 +947,6 @@
     render();
   });
 
-  // ---------- TABS + NAV ----------
   document.querySelectorAll('.tab').forEach(t=>{
     t.addEventListener('click', ()=>{
       document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
@@ -853,6 +957,103 @@
   });
   document.getElementById('prevWeek').addEventListener('click', ()=>{ periodOffset--; render(); });
   document.getElementById('nextWeek').addEventListener('click', ()=>{ if(periodOffset<0){periodOffset++; render();} });
+
+  function openSidebar(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('open'); }
+  function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
+  document.getElementById('openSidebarBtn').addEventListener('click', openSidebar);
+  document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+  document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
+
+  function renderTimetable(){
+    const jsDay = new Date().getDay();
+    const todayKey = TT_JS_MAP[jsDay] || null;
+
+    const daysWrap = document.getElementById('ttDays');
+    daysWrap.innerHTML = TT_DAYS.map(dayKey=>{
+      const items = state.timetable.days[dayKey] || [];
+      const chipsHtml = items.length ? items.map((name,idx)=>`
+        <div class="tt-chip" draggable="true" data-day="${dayKey}" data-idx="${idx}">
+          <span>${escapeHtml(name)}</span><span class="x" data-remove="${dayKey}|${idx}">✕</span>
+        </div>`).join('') : `<div class="tt-empty-hint">drop subjects here</div>`;
+      return `<div class="tt-day ${dayKey===todayKey?'today':''}">
+        <div class="tt-day-hd"><span>${TT_FULL[dayKey]}</span>${dayKey===todayKey?'<span>today</span>':''}</div>
+        <div class="tt-slots" data-dropday="${dayKey}">${chipsHtml}</div>
+      </div>`;
+    }).join('');
+
+    daysWrap.querySelectorAll('.tt-chip').forEach(chip=>{
+      chip.addEventListener('dragstart', (e)=>{
+        const day = chip.getAttribute('data-day');
+        const idx = parseInt(chip.getAttribute('data-idx'));
+        e.dataTransfer.setData('text/plain', JSON.stringify({type:'placed', day, idx, name: state.timetable.days[day][idx]}));
+      });
+    });
+    daysWrap.querySelectorAll('[data-remove]').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const [day, idx] = btn.getAttribute('data-remove').split('|');
+        state.timetable.days[day].splice(parseInt(idx),1);
+        save(); renderTimetable();
+      });
+    });
+    daysWrap.querySelectorAll('.tt-slots').forEach(zone=>{
+      zone.addEventListener('dragover', (e)=>{ e.preventDefault(); zone.classList.add('dragover'); });
+      zone.addEventListener('dragleave', ()=> zone.classList.remove('dragover'));
+      zone.addEventListener('drop', (e)=>{
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        const destDay = zone.getAttribute('data-dropday');
+        let data;
+        try{ data = JSON.parse(e.dataTransfer.getData('text/plain')); }catch(err){ return; }
+        if(data.type === 'pool'){
+          state.timetable.days[destDay].push(data.name);
+        } else if(data.type === 'placed'){
+          if(data.day !== destDay){
+            const arr = state.timetable.days[data.day];
+            if(arr[data.idx] !== undefined){
+              arr.splice(data.idx,1);
+              state.timetable.days[destDay].push(data.name);
+            }
+          }
+        }
+        save(); renderTimetable();
+      });
+    });
+
+    const poolWrap = document.getElementById('ttPool');
+    poolWrap.innerHTML = state.timetable.pool.map(name=>
+      `<div class="tt-pool-chip" draggable="true" data-poolname="${escapeHtml(name)}">${escapeHtml(name)}</div>`
+    ).join('');
+    poolWrap.querySelectorAll('.tt-pool-chip').forEach(chip=>{
+      chip.addEventListener('dragstart', (e)=>{
+        e.dataTransfer.setData('text/plain', JSON.stringify({type:'pool', name: chip.getAttribute('data-poolname')}));
+      });
+    });
+    poolWrap.addEventListener('dragover', (e)=>{ e.preventDefault(); poolWrap.classList.add('dragover'); });
+    poolWrap.addEventListener('dragleave', ()=> poolWrap.classList.remove('dragover'));
+    poolWrap.addEventListener('drop', (e)=>{
+      e.preventDefault();
+      poolWrap.classList.remove('dragover');
+      let data;
+      try{ data = JSON.parse(e.dataTransfer.getData('text/plain')); }catch(err){ return; }
+      if(data.type === 'placed'){
+        const arr = state.timetable.days[data.day];
+        if(arr[data.idx] !== undefined){ arr.splice(data.idx,1); save(); renderTimetable(); }
+      }
+    });
+  }
+
+  document.getElementById('ttAddSubjectBtn').addEventListener('click', ()=>{
+    const input = document.getElementById('ttNewSubject');
+    const val = input.value.trim();
+    if(!val) return;
+    state.timetable.pool.push(val.toUpperCase());
+    input.value = '';
+    save(); renderTimetable();
+  });
+  document.getElementById('ttNewSubject').addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter') document.getElementById('ttAddSubjectBtn').click();
+  });
 
   load();
 })();
