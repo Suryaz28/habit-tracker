@@ -5,6 +5,8 @@
 <title>Habit Grid</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
   :root{
     --bg: #f4f3ee;
@@ -48,7 +50,7 @@
   .brand h1{ font-size: 25px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
   .brand .dot{ color: var(--mint); }
   .brand p{ color: var(--text-dim); font-size: 12px; margin-top: 4px; letter-spacing: 0.02em; }
-  .header-actions{ display:flex; gap:10px; align-items:center; }
+  .header-actions{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
 
   .btn{
     font-family: 'IBM Plex Mono', monospace;
@@ -69,6 +71,7 @@
   .btn-ghost{ background: transparent; }
   .btn-danger{ color: var(--red); border-color: var(--red-dim); }
   .btn-danger:hover{ background: var(--red-dim); border-color: var(--red); color: var(--red); }
+  .sync-dot{ font-size:10px; }
 
   .toolbar{
     display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
@@ -89,6 +92,7 @@
     padding: 16px 18px;
     margin-bottom: 16px;
   }
+  .card.pinned{ border-color: var(--mint); background: linear-gradient(180deg, var(--mint-dim), var(--surface) 65%); }
   .card-title{
     font-family:'Space Grotesk', sans-serif;
     font-size: 12px; font-weight:600; color: var(--text-dim);
@@ -152,6 +156,7 @@
   .panel{ display:none; background: var(--surface-2); border: 1px solid var(--mint); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
   .panel.open{ display:block; }
   .panel-title{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; margin-bottom:14px; color:var(--mint); }
+  .panel-desc{ font-size:11px; color:var(--text-dim); margin-bottom:14px; line-height:1.6; }
   .form-row{ display:flex; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
   .field{ display:flex; flex-direction:column; gap:5px; flex:1; min-width:140px; }
   .field label{ font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; }
@@ -189,17 +194,22 @@
   .streak-item:last-child{ border-bottom:none; }
   .streak-item .flame{ color: var(--amber); }
 
-  textarea.notes-general{ width:100%; min-height: 74px; resize: vertical; background: var(--surface-2); border:1px solid var(--border); border-radius:7px; padding:10px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color: var(--text); }
+  textarea.notes-general{ width:100%; min-height: 150px; resize: vertical; background: var(--surface); border:1px solid var(--border); border-radius:7px; padding:12px; font-family:'IBM Plex Mono',monospace; font-size:13.5px; color: var(--text); line-height:1.5; }
   textarea.notes-general:focus{ outline:none; border-color: var(--mint); }
-  .daynotes-grid{ display:grid; grid-template-columns: repeat(7, 1fr); gap:10px; }
-  @media (max-width: 760px){ .daynotes-grid{ grid-template-columns: repeat(4, 1fr); } }
-  @media (max-width: 460px){ .daynotes-grid{ grid-template-columns: repeat(2, 1fr); } }
-  .daynote-tile{ background: var(--surface-2); border:1px solid var(--border); border-radius:7px; padding:8px; display:flex; flex-direction:column; gap:6px; }
-  .daynote-tile .dhd{ font-size:10px; color:var(--text-dim); display:flex; justify-content:space-between; }
-  .daynote-tile .dhd .d{ font-weight:600; color: var(--text); }
-  .daynote-tile.today{ border-color: var(--amber); }
-  .daynote-tile textarea{ width:100%; min-height:58px; resize:vertical; background: var(--surface); border:1px solid var(--border); border-radius:5px; padding:6px; font-family:'IBM Plex Mono',monospace; font-size:11px; color: var(--text); }
-  .daynote-tile textarea:focus{ outline:none; border-color: var(--mint); }
+
+  .daynote-expanded{ border:1px solid var(--mint); border-radius:9px; padding:16px; background:var(--surface-2); margin-bottom:14px; }
+  .daynote-expanded .hd{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .daynote-expanded .hd .t{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; }
+  .daynote-expanded .hd .today-flag{ color: var(--amber); font-size:11px; }
+  .daynote-expanded textarea{ width:100%; min-height:190px; resize:vertical; font-size:13px; padding:12px; border-radius:8px; border:1px solid var(--border); background: var(--surface); font-family:'IBM Plex Mono',monospace; line-height:1.7; color:var(--text); }
+  .daynote-expanded textarea:focus{ outline:none; border-color: var(--mint); }
+
+  .daynotes-row{ display:flex; flex-wrap:wrap; gap:7px; }
+  .daynote-chip{ padding:7px 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface-2); cursor:pointer; font-size:10.5px; text-align:center; min-width:44px; color: var(--text-dim); transition: all .12s; }
+  .daynote-chip:hover{ border-color: var(--mint); color: var(--mint); }
+  .daynote-chip.today{ border-color: var(--amber); }
+  .daynote-chip.active{ background: var(--mint-dim); border-color: var(--mint); color: var(--mint); font-weight:600; }
+  .daynote-chip .cdot{ width:4px; height:4px; border-radius:2px; background: var(--amber); margin:3px auto 0; }
 
   .empty{ color: var(--text-dim); font-size:13px; text-align:center; padding: 26px 10px; }
   .empty .big{ font-size: 24px; display:block; margin-bottom:8px; }
@@ -209,7 +219,6 @@
   ::-webkit-scrollbar{ height:8px; width:8px; }
   ::-webkit-scrollbar-thumb{ background: var(--border); border-radius:4px; }
 
-  /* ---------- Sidebar (timetable) ---------- */
   #sidebarOverlay{ position:fixed; inset:0; background:rgba(20,24,20,0.32); opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:40; }
   #sidebarOverlay.open{ opacity:1; pointer-events:auto; }
   #sidebar{
@@ -274,10 +283,35 @@
       <p>// every checkmark is a data point</p>
     </div>
     <div class="header-actions">
+      <button class="btn" id="openSyncBtn">🔗 sync <span class="sync-dot" id="syncStatus" style="color:var(--text-faint);">○</span></button>
       <button class="btn" id="openSidebarBtn">🗓 timetable</button>
       <button class="btn btn-primary" id="addHabitBtn">+ add habit</button>
     </div>
   </header>
+
+  <div id="syncPanel" class="panel">
+    <div class="panel-title">cross-device sync</div>
+    <div class="panel-desc">
+      Free — runs on your own Firebase project (~3 min one-time setup). Enter the same values and the same sync code on every device/browser you use, and all your habits, notes, and timetable will stay identical everywhere.
+    </div>
+    <div class="form-row">
+      <div class="field"><label>API key</label><input type="text" id="sy-apiKey" placeholder="AIzaSy..."></div>
+      <div class="field"><label>Project ID</label><input type="text" id="sy-projectId" placeholder="my-project-id"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>App ID</label><input type="text" id="sy-appId" placeholder="1:12345:web:abcd"></div>
+      <div class="field"><label>Auth domain (optional)</label><input type="text" id="sy-authDomain" placeholder="auto-filled if left blank"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Sync code (pick anything private, same on all devices)</label><input type="text" id="sy-code" placeholder="e.g. suryansh-habitgrid-2026"></div>
+    </div>
+    <div class="panel-actions">
+      <div class="panel-actions-left">
+        <button class="btn btn-primary" id="connectSyncBtn">connect</button>
+        <button class="btn btn-ghost" id="cancelSyncBtn">close</button>
+      </div>
+    </div>
+  </div>
 
   <div id="addPanel" class="panel">
     <div class="panel-title" id="panelTitle">new habit</div>
@@ -368,17 +402,18 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-title">general notes</div>
+  <div class="card pinned">
+    <div class="card-title">📌 general notes</div>
     <textarea class="notes-general" id="generalNotes" placeholder="Anything on your mind — plans, reminders, reflections..."></textarea>
   </div>
 
   <div class="card">
     <div class="card-title">day notes <span class="sub" id="daynotesRangeLbl"></span></div>
-    <div class="daynotes-grid" id="daynotesGrid"></div>
+    <div id="daynoteExpandedWrap"></div>
+    <div class="daynotes-row" id="daynotesRow"></div>
   </div>
 
-  <footer>data saved to this browser · yours only</footer>
+  <footer>data saved locally, and to the cloud if sync is connected</footer>
 </div>
 
 <div id="sidebarOverlay"></div>
@@ -418,6 +453,7 @@
 <script>
 (function(){
   const STORAGE_KEY = 'ht_data_v3';
+  const SYNC_CFG_KEY = 'ht_sync_cfg_v1';
   const DAY_LABELS_SHORT = ['S','M','T','W','T','F','S'];
   const PERIOD_DAYS = 14;
   const TT_DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -445,6 +481,9 @@
   let currentView = 'week';
   let periodOffset = 0;
   let editingHabitId = null;
+  let expandedNoteDate = null;
+
+  let db=null, docRef=null, unsubscribe=null, lastPushedPayload=null, pushTimer=null;
 
   function todayStr(){ return fmt(new Date()); }
   function fmt(d){
@@ -476,30 +515,38 @@
     TT_DAYS.forEach(k=> days[k] = []);
     return { pool: DEFAULT_SUBJECTS.slice(), days };
   }
+  function ensureShape(){
+    if(!state.habits) state.habits = [];
+    if(!state.completions) state.completions = {};
+    if(!state.notes) state.notes = { general:'', daily:{} };
+    if(!state.timetable) state.timetable = defaultTimetable();
+    TT_DAYS.forEach(k=>{ if(!state.timetable.days[k]) state.timetable.days[k] = []; });
+    if(!state.timetable.pool) state.timetable.pool = DEFAULT_SUBJECTS.slice();
+  }
 
   function load(){
     try{
       const raw = localStorage.getItem(STORAGE_KEY);
-      if(raw){
-        state = JSON.parse(raw);
-        if(!state.notes) state.notes = { general:'', daily:{} };
-        if(!state.timetable) state.timetable = defaultTimetable();
-        TT_DAYS.forEach(k=>{ if(!state.timetable.days[k]) state.timetable.days[k] = []; });
-        if(!state.timetable.pool) state.timetable.pool = DEFAULT_SUBJECTS.slice();
-      } else {
+      if(raw){ state = JSON.parse(raw); ensureShape(); }
+      else {
         state = { habits: defaultHabits(), completions: {}, notes:{general:'', daily:{}}, timetable: defaultTimetable() };
-        save();
+        saveLocal();
       }
     }catch(e){
       state = { habits: defaultHabits(), completions: {}, notes:{general:'', daily:{}}, timetable: defaultTimetable() };
-      try{ save(); }catch(e2){}
+      try{ saveLocal(); }catch(e2){}
     }
     render();
     renderTimetable();
+    loadSyncCfgAndMaybeConnect();
   }
-  function save(){
+  function saveLocal(){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     catch(e){ console.error('save failed', e); }
+  }
+  function save(){
+    saveLocal();
+    schedulePush();
   }
 
   function isDue(habit, date){
@@ -820,23 +867,50 @@
       '(' + ps.toLocaleDateString('en-US',opts) + ' – ' + pe.toLocaleDateString('en-US',opts) + ')';
 
     const tds = todayStr();
-    const grid = document.getElementById('daynotesGrid');
-    grid.innerHTML = days.map(d=>{
+    const dsInRange = days.map(d=>fmt(d));
+
+    if(!expandedNoteDate || !dsInRange.includes(expandedNoteDate)){
+      expandedNoteDate = dsInRange.includes(tds) ? tds : dsInRange[0];
+    }
+
+    const expDate = expandedNoteDate;
+    const expD = days.find(d=> fmt(d)===expDate);
+    const isExpToday = expDate === tds;
+    const fullOpts = {weekday:'long', month:'long', day:'numeric'};
+    const expVal = state.notes.daily[expDate] || '';
+
+    document.getElementById('daynoteExpandedWrap').innerHTML = `
+      <div class="daynote-expanded">
+        <div class="hd">
+          <span class="t">${expD.toLocaleDateString('en-US', fullOpts)}</span>
+          ${isExpToday ? '<span class="today-flag">● today</span>' : ''}
+        </div>
+        <textarea id="expandedNoteArea" placeholder="- point one&#10;- point two&#10;- point three...">${escapeHtml(expVal)}</textarea>
+      </div>
+    `;
+    const ta = document.getElementById('expandedNoteArea');
+    ta.addEventListener('input', ()=>{
+      state.notes.daily[expDate] = ta.value;
+      save();
+    });
+    ta.addEventListener('blur', ()=>{ renderNotes(); if(currentView==='week') renderPeriodGrid(); });
+
+    const row = document.getElementById('daynotesRow');
+    row.innerHTML = days.map(d=>{
       const ds = fmt(d);
       const isToday = ds===tds;
-      const val = state.notes.daily[ds] || '';
-      return `<div class="daynote-tile ${isToday?'today':''}">
-        <div class="dhd"><span class="d">${DAY_LABELS_SHORT[d.getDay()]} ${d.getDate()}</span>${isToday?'<span>today</span>':''}</div>
-        <textarea data-daynote="${ds}" placeholder="Note...">${escapeHtml(val)}</textarea>
+      const isActive = ds===expDate;
+      const hasNote = !!(state.notes.daily[ds] && state.notes.daily[ds].trim());
+      return `<div class="daynote-chip ${isActive?'active':''} ${isToday?'today':''}" data-selectday="${ds}">
+        <div>${DAY_LABELS_SHORT[d.getDay()]} ${d.getDate()}</div>
+        ${hasNote ? '<div class="cdot"></div>' : ''}
       </div>`;
     }).join('');
-    grid.querySelectorAll('[data-daynote]').forEach(ta=>{
-      ta.addEventListener('input', ()=>{
-        const ds = ta.getAttribute('data-daynote');
-        state.notes.daily[ds] = ta.value;
-        save();
+    row.querySelectorAll('[data-selectday]').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        expandedNoteDate = chip.getAttribute('data-selectday');
+        renderNotes();
       });
-      ta.addEventListener('blur', render);
     });
   }
 
@@ -1053,6 +1127,117 @@
   });
   document.getElementById('ttNewSubject').addEventListener('keydown', (e)=>{
     if(e.key === 'Enter') document.getElementById('ttAddSubjectBtn').click();
+  });
+
+  function setSyncStatus(s){
+    const el = document.getElementById('syncStatus');
+    if(!el) return;
+    if(s==='connected'){ el.textContent = '●'; el.style.color='var(--mint)'; el.title='synced'; }
+    else if(s==='error'){ el.textContent = '●'; el.style.color='var(--red)'; el.title='sync error'; }
+    else { el.textContent = '○'; el.style.color='var(--text-faint)'; el.title='not connected'; }
+  }
+
+  function schedulePush(){
+    if(!docRef) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushToCloud, 700);
+  }
+  function pushToCloud(){
+    if(!docRef) return;
+    const payload = JSON.stringify(state);
+    lastPushedPayload = payload;
+    docRef.set({ payload, updatedAt: Date.now() }).then(()=>{
+      setSyncStatus('connected');
+    }).catch(e=>{ console.error('push failed', e); setSyncStatus('error'); });
+  }
+
+  function fillSyncForm(cfg){
+    document.getElementById('sy-apiKey').value = cfg.apiKey||'';
+    document.getElementById('sy-authDomain').value = cfg.authDomain||'';
+    document.getElementById('sy-projectId').value = cfg.projectId||'';
+    document.getElementById('sy-appId').value = cfg.appId||'';
+    document.getElementById('sy-code').value = cfg.syncCode||'';
+  }
+
+  function connectSync(cfg, silent){
+    try{
+      if(typeof firebase === 'undefined'){
+        if(!silent) alert('Sync library failed to load — check your connection and try again.');
+        setSyncStatus('error');
+        return;
+      }
+      if(!firebase.apps || !firebase.apps.length){
+        firebase.initializeApp({
+          apiKey: cfg.apiKey,
+          authDomain: cfg.authDomain,
+          projectId: cfg.projectId,
+          appId: cfg.appId
+        });
+      }
+      db = firebase.firestore();
+      docRef = db.collection('habitgrid').doc(cfg.syncCode);
+      if(unsubscribe) unsubscribe();
+      unsubscribe = docRef.onSnapshot(snap=>{
+        if(snap.exists){
+          const remote = snap.data();
+          if(remote && remote.payload && remote.payload !== lastPushedPayload){
+            try{
+              state = JSON.parse(remote.payload);
+              ensureShape();
+              saveLocal();
+              render();
+              renderTimetable();
+            }catch(e){ console.error('bad remote payload', e); }
+          }
+        } else {
+          pushToCloud();
+        }
+        setSyncStatus('connected');
+      }, err=>{
+        console.error('sync listener error', err);
+        setSyncStatus('error');
+      });
+      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg));
+      setSyncStatus('connected');
+    }catch(e){
+      console.error(e);
+      if(!silent) alert('Could not connect — double check your config values.');
+      setSyncStatus('error');
+    }
+  }
+
+  function loadSyncCfgAndMaybeConnect(){
+    try{
+      const raw = localStorage.getItem(SYNC_CFG_KEY);
+      if(raw){
+        const cfg = JSON.parse(raw);
+        fillSyncForm(cfg);
+        connectSync(cfg, true);
+      }
+    }catch(e){}
+  }
+
+  document.getElementById('openSyncBtn').addEventListener('click', ()=>{
+    document.getElementById('syncPanel').classList.toggle('open');
+  });
+  document.getElementById('cancelSyncBtn').addEventListener('click', ()=>{
+    document.getElementById('syncPanel').classList.remove('open');
+  });
+  document.getElementById('connectSyncBtn').addEventListener('click', ()=>{
+    const cfg = {
+      apiKey: document.getElementById('sy-apiKey').value.trim(),
+      authDomain: document.getElementById('sy-authDomain').value.trim(),
+      projectId: document.getElementById('sy-projectId').value.trim(),
+      appId: document.getElementById('sy-appId').value.trim(),
+      syncCode: document.getElementById('sy-code').value.trim(),
+    };
+    if(!cfg.apiKey || !cfg.projectId || !cfg.appId || !cfg.syncCode){
+      alert('Fill in API key, Project ID, App ID, and a sync code — get the first three from your Firebase project settings.');
+      return;
+    }
+    if(!cfg.authDomain) cfg.authDomain = cfg.projectId + '.firebaseapp.com';
+    connectSync(cfg, false);
+    document.getElementById('syncPanel').classList.remove('open');
   });
 
   load();
