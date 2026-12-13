@@ -1,1247 +1,284 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Habit Grid</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<meta charset="utf-8">
+<title>Study Timer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213D">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
 <style>
-  :root{
-    --bg: #f4f3ee;
-    --bg-grid-line: rgba(15,148,136,0.05);
-    --surface: #ffffff;
-    --surface-2: #f0efe7;
-    --border: #e2dfd3;
-    --text: #20241f;
-    --text-dim: #6b7268;
-    --text-faint: #9a9d92;
-    --mint: #0f9488;
-    --mint-dim: rgba(15,148,136,0.10);
-    --amber: #c3760b;
-    --amber-dim: rgba(195,118,11,0.12);
-    --red: #c23b3f;
-    --red-dim: rgba(194,59,63,0.10);
-    --radius: 9px;
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  body{
-    background: var(--bg);
-    background-image:
-      linear-gradient(var(--bg-grid-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--bg-grid-line) 1px, transparent 1px);
-    background-size: 26px 26px;
-    color: var(--text);
-    font-family: 'IBM Plex Mono', monospace;
-    min-height: 100vh;
-    padding: 26px 20px 60px;
-  }
-  .display{ font-family:'Space Grotesk', sans-serif; }
-  .wrap{ max-width: 1180px; margin: 0 auto; }
-
-  header{
-    display:flex; justify-content:space-between; align-items:flex-end;
-    flex-wrap: wrap; gap: 16px;
-    margin-bottom: 22px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-  }
-  .brand h1{ font-size: 25px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
-  .brand .dot{ color: var(--mint); }
-  .brand p{ color: var(--text-dim); font-size: 12px; margin-top: 4px; letter-spacing: 0.02em; }
-  .header-actions{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-
-  .btn{
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 12px;
-    padding: 9px 14px;
-    border-radius: 7px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    cursor: pointer;
-    transition: all .15s ease;
-    letter-spacing: 0.02em;
-    display:flex; align-items:center; gap:6px;
-  }
-  .btn:hover{ border-color: var(--mint); color: var(--mint); }
-  .btn-primary{ background: var(--mint); color: #f2fbf9; border-color: var(--mint); font-weight:600; }
-  .btn-primary:hover{ background:#0c7a70; color:#f2fbf9; }
-  .btn-ghost{ background: transparent; }
-  .btn-danger{ color: var(--red); border-color: var(--red-dim); }
-  .btn-danger:hover{ background: var(--red-dim); border-color: var(--red); color: var(--red); }
-  .sync-dot{ font-size:10px; }
-
-  .toolbar{
-    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
-    margin-bottom: 14px;
-  }
-  .tabs{ display:flex; gap:4px; background: var(--surface); border:1px solid var(--border); border-radius:8px; padding:3px; }
-  .tab{ padding:7px 14px; font-size:12px; border-radius:6px; cursor:pointer; color:var(--text-dim); font-family:'IBM Plex Mono', monospace; }
-  .tab.active{ background: var(--mint-dim); color: var(--mint); }
-  .weeknav{ display:flex; align-items:center; gap:10px; color:var(--text-dim); font-size:12px; }
-  .weeknav button{ background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:6px; width:26px; height:26px; cursor:pointer; }
-  .weeknav button:hover{ border-color: var(--mint); color: var(--mint); }
-  .weeknav .label{ min-width: 150px; text-align:center; color: var(--text); }
-
-  .card{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    margin-bottom: 16px;
-  }
-  .card.pinned{ border-color: var(--mint); background: linear-gradient(180deg, var(--mint-dim), var(--surface) 65%); }
-  .card-title{
-    font-family:'Space Grotesk', sans-serif;
-    font-size: 12px; font-weight:600; color: var(--text-dim);
-    text-transform: uppercase; letter-spacing: 0.08em;
-    margin-bottom: 12px;
-    display:flex; align-items:center; justify-content:space-between;
-  }
-  .card-title .sub{ font-weight:400; text-transform:none; letter-spacing:0; font-size:11px; }
-
-  .grid12{ display:grid; grid-template-columns: repeat(12,1fr); gap:16px; }
-  .col-3{grid-column:span 3;} .col-4{grid-column:span 4;} .col-5{grid-column:span 5;}
-  .col-6{grid-column:span 6;} .col-7{grid-column:span 7;} .col-8{grid-column:span 8;} .col-12{grid-column:span 12;}
-  @media (max-width: 900px){ .col-3,.col-4,.col-5,.col-6,.col-7,.col-8{ grid-column: span 6; } }
-  @media (max-width: 620px){ .col-3,.col-4,.col-5,.col-6,.col-7,.col-8{ grid-column: span 12; } }
-
-  .metric{ display:flex; flex-direction:column; gap:4px; }
-  .metric .num{ font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; }
-  .metric .lbl{ font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; }
-
-  .grid-scroll{ overflow-x:auto; }
-  table.habit-table{ width:100%; border-collapse: collapse; min-width: 560px; }
-  table.habit-table th{ font-size: 9.5px; color: var(--text-dim); font-weight:500; text-align:center; padding: 2px 1px 8px; }
-  table.habit-table th.name-col, table.habit-table td.name-col{ text-align:left; padding-left:2px; }
-  table.habit-table td{ text-align:center; vertical-align:middle; padding: 3px 1px; }
-  .habit-name-cell{ display:flex; align-items:center; gap:7px; min-width: 160px; cursor:pointer; border-radius:6px; padding:3px 4px; margin-left:-4px; }
-  .habit-name-cell:hover{ background: var(--surface-2); }
-  .habit-emoji{ font-size:14px; }
-  .habit-meta{ display:flex; flex-direction:column; }
-  .habit-meta .n{ font-family:'Space Grotesk',sans-serif; font-size: 12px; font-weight:600; color: var(--text); display:flex; align-items:center; }
-  .habit-meta .f{ font-size: 9px; color: var(--text-faint); margin-top:1px; }
-  .streak-badge{ display:inline-flex; align-items:center; gap:3px; font-size:10px; color: var(--amber); background: var(--amber-dim); padding: 1px 6px; border-radius: 6px; margin-left:6px; }
-  .edit-hint{ margin-left:auto; color: var(--text-faint); font-size:11px; opacity:0; transition:opacity .15s; padding-left:6px; }
-  tr:hover .edit-hint{ opacity:1; }
-
-  .cell{
-    width: 26px; height: 26px; border-radius: 5px;
-    display:inline-flex; align-items:center; justify-content:center;
-    cursor:pointer; border: 1px solid var(--border); background: var(--surface-2);
-    color: transparent; font-size: 12px; transition: all .12s ease; user-select:none;
-  }
-  .cell:hover{ border-color: var(--mint); }
-  .cell.done{ background: var(--mint-dim); border-color: var(--mint); color: var(--mint); }
-  .cell.notdue{ cursor: default; background: transparent; border-color: transparent; color: var(--text-faint); font-size: 9px; }
-  .cell.notdue:hover{ border-color: transparent; }
-  .cell.today{ box-shadow: 0 0 0 1px var(--amber); }
-
-  .weekday-hd{ font-weight:600; }
-  .weekday-hd.today{ color: var(--amber); }
-  .weekday-hd .dnum{ font-size:8.5px; color:var(--text-faint); display:block; }
-  .note-dot{ width:5px; height:5px; border-radius:2px; background: var(--amber); display:inline-block; margin-top:1px; }
-
-  .month-row{ display:flex; align-items:center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); }
-  .month-row:last-child{ border-bottom:none; }
-  .month-row .habit-name-cell{ min-width: 190px; cursor:pointer; }
-  .heatmap{ display:flex; gap:3px; flex-wrap:wrap; flex:1; }
-  .hm-cell{ width:14px; height:14px; border-radius:3px; background: var(--surface-2); border:1px solid var(--border); }
-  .hm-cell.done{ background: var(--mint); border-color: var(--mint); }
-  .hm-cell.notdue{ background: transparent; border-color: transparent; }
-  .hm-cell.future{ opacity: 0.3; }
-
-  .panel{ display:none; background: var(--surface-2); border: 1px solid var(--mint); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
-  .panel.open{ display:block; }
-  .panel-title{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; margin-bottom:14px; color:var(--mint); }
-  .panel-desc{ font-size:11px; color:var(--text-dim); margin-bottom:14px; line-height:1.6; }
-  .form-row{ display:flex; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
-  .field{ display:flex; flex-direction:column; gap:5px; flex:1; min-width:140px; }
-  .field label{ font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; }
-  .field input, .field select, .field textarea{
-    background: var(--surface); border:1px solid var(--border); color: var(--text);
-    padding: 8px 10px; border-radius:6px; font-family:'IBM Plex Mono',monospace; font-size:13px;
-  }
-  .field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color: var(--mint); }
-  .emoji-field input{ width: 60px; text-align:center; font-size:16px; }
-  .days-picker{ display:flex; gap:5px; flex-wrap:wrap; }
-  .day-chip{ width:32px; height:32px; border-radius:6px; border:1px solid var(--border); background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:11px; cursor:pointer; color:var(--text-dim); }
-  .day-chip.sel{ background: var(--mint-dim); border-color: var(--mint); color: var(--mint); }
-  .panel-actions{ display:flex; gap:10px; margin-top:6px; justify-content:space-between; }
-  .panel-actions-left{ display:flex; gap:10px; }
-
-  .donut-wrap{ display:flex; align-items:center; justify-content:center; gap:18px; height:100%; }
-  .donut-num{ font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; }
-  .donut-sub{ font-size:11px; color:var(--text-dim); margin-top:2px;}
-
-  .bars{ display:flex; align-items:flex-end; gap:5px; height:130px; }
-  .bar-col{ display:flex; flex-direction:column; align-items:center; gap:5px; flex:1; height:100%; justify-content:flex-end; min-width:0; }
-  .bar{ width:100%; max-width:20px; background: var(--mint); border-radius:3px 3px 2px 2px; transition: height .3s ease; min-height:2px; }
-  .bar.alt{ background: var(--amber); }
-  .bar-label{ font-size:9px; color:var(--text-dim); }
-  .bar-pct{ font-size:9px; color:var(--text-faint); }
-
-  .hbar-row{ display:flex; align-items:center; gap:10px; padding:7px 0; font-size:12px; }
-  .hbar-row .lbl{ min-width: 140px; color: var(--text); display:flex; align-items:center; gap:6px; }
-  .hbar-track{ flex:1; height:9px; background: var(--surface-2); border-radius:5px; overflow:hidden; border:1px solid var(--border); }
-  .hbar-fill{ height:100%; background: var(--mint); border-radius:5px; }
-  .hbar-pct{ min-width: 34px; text-align:right; color: var(--text-dim); font-size:11px; }
-
-  .streak-list{ display:flex; flex-direction:column; gap:2px; }
-  .streak-item{ display:flex; justify-content:space-between; align-items:center; font-size:12px; padding: 7px 0; border-bottom:1px solid var(--border); }
-  .streak-item:last-child{ border-bottom:none; }
-  .streak-item .flame{ color: var(--amber); }
-
-  textarea.notes-general{ width:100%; min-height: 150px; resize: vertical; background: var(--surface); border:1px solid var(--border); border-radius:7px; padding:12px; font-family:'IBM Plex Mono',monospace; font-size:13.5px; color: var(--text); line-height:1.5; }
-  textarea.notes-general:focus{ outline:none; border-color: var(--mint); }
-
-  .daynote-expanded{ border:1px solid var(--mint); border-radius:9px; padding:16px; background:var(--surface-2); margin-bottom:14px; }
-  .daynote-expanded .hd{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-  .daynote-expanded .hd .t{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; }
-  .daynote-expanded .hd .today-flag{ color: var(--amber); font-size:11px; }
-  .daynote-expanded textarea{ width:100%; min-height:190px; resize:vertical; font-size:13px; padding:12px; border-radius:8px; border:1px solid var(--border); background: var(--surface); font-family:'IBM Plex Mono',monospace; line-height:1.7; color:var(--text); }
-  .daynote-expanded textarea:focus{ outline:none; border-color: var(--mint); }
-
-  .daynotes-row{ display:flex; flex-wrap:wrap; gap:7px; }
-  .daynote-chip{ padding:7px 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface-2); cursor:pointer; font-size:10.5px; text-align:center; min-width:44px; color: var(--text-dim); transition: all .12s; }
-  .daynote-chip:hover{ border-color: var(--mint); color: var(--mint); }
-  .daynote-chip.today{ border-color: var(--amber); }
-  .daynote-chip.active{ background: var(--mint-dim); border-color: var(--mint); color: var(--mint); font-weight:600; }
-  .daynote-chip .cdot{ width:4px; height:4px; border-radius:2px; background: var(--amber); margin:3px auto 0; }
-
-  .empty{ color: var(--text-dim); font-size:13px; text-align:center; padding: 26px 10px; }
-  .empty .big{ font-size: 24px; display:block; margin-bottom:8px; }
-
-  footer{ text-align:center; color: var(--text-faint); font-size:11px; margin-top: 26px; }
-
-  ::-webkit-scrollbar{ height:8px; width:8px; }
-  ::-webkit-scrollbar-thumb{ background: var(--border); border-radius:4px; }
-
-  #sidebarOverlay{ position:fixed; inset:0; background:rgba(20,24,20,0.32); opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:40; }
-  #sidebarOverlay.open{ opacity:1; pointer-events:auto; }
-  #sidebar{
-    position:fixed; top:0; right:0; height:100vh; width:420px; max-width:92vw;
-    background: var(--surface); border-left:1px solid var(--border);
-    box-shadow:-10px 0 26px rgba(20,24,20,0.10);
-    transform:translateX(100%); transition:transform .25s ease;
-    z-index:41; display:flex; flex-direction:column;
-  }
-  #sidebar.open{ transform:translateX(0); }
-  .sidebar-head{ display:flex; justify-content:space-between; align-items:center; padding:16px 18px; border-bottom:1px solid var(--border); flex-shrink:0; }
-  .sidebar-head h2{ font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700; }
-  .sidebar-scroll{ flex:1; overflow-y:auto; padding:18px; }
-
-  .tt-section{ margin-bottom:30px; }
-  .tt-section:last-child{ margin-bottom:6px; }
-  .tt-title{
-    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12.5px; letter-spacing:0.09em;
-    color: var(--text); text-transform:uppercase; margin-bottom:12px; padding-bottom:9px;
-    border-bottom:2px solid var(--mint-dim);
-  }
-  .tt-img-wrap{ border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--surface-2); }
-  .tt-img-wrap img{ width:100%; display:block; }
-  .tt-img-fallback{ padding:34px 14px; text-align:center; color:var(--text-dim); font-size:11.5px; line-height:1.6; }
-  .tt-img-fallback code{ background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
-
-  .tt-days{ display:flex; flex-direction:column; gap:9px; margin-bottom:16px; }
-  .tt-day{ border:1px solid var(--border); border-radius:8px; overflow:hidden; }
-  .tt-day.today{ border-color: var(--amber); }
-  .tt-day-hd{ background:var(--surface-2); font-size:10.5px; font-weight:600; letter-spacing:0.05em; padding:6px 10px; display:flex; justify-content:space-between; }
-  .tt-day.today .tt-day-hd{ background: var(--amber-dim); color: var(--amber); }
-  .tt-slots{ display:flex; flex-direction:column; min-height:44px; transition: background .12s; }
-  .tt-slots.dragover{ background: var(--mint-dim); }
-  .tt-chip{
-    flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px;
-    padding:7px 10px; font-size:10.5px; border-top:1px solid var(--border);
-    background: var(--surface); cursor:grab; line-height:1.3;
-  }
-  .tt-slots .tt-chip:first-child{ border-top:none; }
-  .tt-chip .x{ cursor:pointer; color:var(--text-faint); font-size:12px; flex-shrink:0; }
-  .tt-chip .x:hover{ color: var(--red); }
-  .tt-empty-hint{ font-size:10px; color:var(--text-faint); padding:12px; text-align:center; }
-
-  .tt-pool-title{ font-size:10.5px; color:var(--text-dim); margin: 4px 0 8px; text-transform:uppercase; letter-spacing:0.05em; }
-  .tt-pool{ display:flex; flex-wrap:wrap; gap:6px; padding:10px; border:1px dashed var(--border); border-radius:8px; background:var(--surface-2); transition: background .12s; }
-  .tt-pool.dragover{ background: var(--red-dim); }
-  .tt-pool-chip{ background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:6px 9px; font-size:10px; cursor:grab; user-select:none; }
-  .tt-pool-chip:hover{ border-color: var(--mint); color: var(--mint); }
-  .tt-add-subject{ display:flex; gap:6px; margin-top:9px; }
-  .tt-add-subject input{ flex:1; font-size:11px; padding:7px 9px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text); font-family:'IBM Plex Mono',monospace; }
-  .tt-add-subject input:focus{ outline:none; border-color: var(--mint); }
-  .tt-add-subject button{ font-size:11px; padding:7px 11px; }
-  .tt-hint{ font-size:10.5px; color: var(--text-faint); margin-top:8px; line-height:1.5; }
+:root{--bg:#E6ECF1;--card:#F5F8FA;--ink:#14213D;--mute:#5B6B82;--line:#CBD5E0;--acc:#0F8B8D;--on:#F5F8FA;--onm:#fff;
+--m-college:#0F8B8D;--m-ml:#5B5BD6;--m-gym:#D9480F;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1621;--card:#172334;--ink:#E6EDF5;--mute:#8FA0B8;--line:#27384F;--acc:#4FD1C5;--on:#0E1621;--onm:#0E1621;--m-college:#4FD1C5;--m-ml:#A5A5FF;--m-gym:#FF8A5B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1621;--card:#172334;--ink:#E6EDF5;--mute:#8FA0B8;--line:#27384F;--acc:#4FD1C5;--on:#0E1621;--onm:#0E1621;--m-college:#4FD1C5;--m-ml:#A5A5FF;--m-gym:#FF8A5B;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+h1{font-size:20px;font-weight:800;margin:0}
+.tabs,.modes,.chips{display:flex;gap:4px}
+.tabs{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;font-family:inherit;padding:6px 14px;border-radius:8px;cursor:pointer}
+.tabs button.sel{background:var(--ink);color:var(--on)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.timer{text-align:center;padding:24px 18px}
+.timer.on{border-color:var(--mc);box-shadow:0 0 0 2px var(--mc) inset}
+.clock{font-size:clamp(52px,16vw,88px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1;margin-top:16px}
+.timer.on .clock{color:var(--mc)}
+.modes{background:var(--bg);border-radius:10px;padding:3px}
+.modes button{flex:1;border:0;background:none;color:var(--mute);font:600 14px inherit;font-family:inherit;padding:9px 4px;border-radius:8px;cursor:pointer}
+.modes button.sel{background:var(--mc);color:var(--onm)}
+input,button,select{font-family:inherit}
+input[type=text],input[type=datetime-local],select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:16px}
+#subj{margin:16px 0 12px;text-align:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.main{background:var(--ink);color:var(--on);border-color:var(--ink);width:100%;padding:14px;font-size:17px}
+.timer .btn.main{background:var(--mc);border-color:var(--mc);color:var(--onm)}
+.btn.done{width:100%;margin-top:10px}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.warn{border-color:#C0392B;color:#C0392B}
+.small{display:block;margin-top:12px;color:var(--mute);font-size:13px;text-align:left}
+.small input,.small select{margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat b{display:block;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:13px}
+h2{font-size:15px;margin:0 0 10px;font-weight:600;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;border-radius:4px}
+.line{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.chips{flex-wrap:wrap;margin-bottom:14px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--mute);font:600 13px inherit;font-family:inherit;padding:6px 12px;border-radius:99px;cursor:pointer}
+.chips button.sel{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.sess{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sess:first-of-type{border-top:0}
+.sess div:first-child{min-width:0;border-left:4px solid var(--c);padding-left:10px}
+.sess strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess small{color:var(--mute)}
+.acts{display:flex;gap:6px;flex-shrink:0}
+.wrap{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.wrap p{margin:6px 0 0}
+.ed{display:grid;gap:10px}
+.err{color:#C0392B;font-size:14px}
+.foot{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.note{color:var(--mute);font-size:12px;text-align:center;margin-top:10px}
+.empty{color:var(--mute);margin:0}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <div class="brand">
-      <h1 class="display">habit<span class="dot">_</span>grid</h1>
-      <p>// every checkmark is a data point</p>
-    </div>
-    <div class="header-actions">
-      <button class="btn" id="openSyncBtn">🔗 sync <span class="sync-dot" id="syncStatus" style="color:var(--text-faint);">○</span></button>
-      <button class="btn" id="openSidebarBtn">🗓 timetable</button>
-      <button class="btn btn-primary" id="addHabitBtn">+ add habit</button>
-    </div>
-  </header>
-
-  <div id="syncPanel" class="panel">
-    <div class="panel-title">cross-device sync</div>
-    <div class="panel-desc">
-      Free — runs on your own Firebase project (~3 min one-time setup). Enter the same values and the same sync code on every device/browser you use, and all your habits, notes, and timetable will stay identical everywhere.
-    </div>
-    <div class="form-row">
-      <div class="field"><label>API key</label><input type="text" id="sy-apiKey" placeholder="AIzaSy..."></div>
-      <div class="field"><label>Project ID</label><input type="text" id="sy-projectId" placeholder="my-project-id"></div>
-    </div>
-    <div class="form-row">
-      <div class="field"><label>App ID</label><input type="text" id="sy-appId" placeholder="1:12345:web:abcd"></div>
-      <div class="field"><label>Auth domain (optional)</label><input type="text" id="sy-authDomain" placeholder="auto-filled if left blank"></div>
-    </div>
-    <div class="form-row">
-      <div class="field"><label>Sync code (pick anything private, same on all devices)</label><input type="text" id="sy-code" placeholder="e.g. suryansh-habitgrid-2026"></div>
-    </div>
-    <div class="panel-actions">
-      <div class="panel-actions-left">
-        <button class="btn btn-primary" id="connectSyncBtn">connect</button>
-        <button class="btn btn-ghost" id="cancelSyncBtn">close</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="addPanel" class="panel">
-    <div class="panel-title" id="panelTitle">new habit</div>
-    <div class="form-row">
-      <div class="field emoji-field" style="flex:0;">
-        <label>icon</label>
-        <input type="text" id="f-emoji" maxlength="2" value="✅">
-      </div>
-      <div class="field" style="flex:2;">
-        <label>habit name</label>
-        <input type="text" id="f-name" placeholder="e.g. Gym, Java DSA, Read">
-      </div>
-      <div class="field">
-        <label>frequency</label>
-        <select id="f-freq">
-          <option value="daily">every day</option>
-          <option value="days">specific weekdays</option>
-          <option value="every_n">every N days</option>
-          <option value="weekly_count">X times per week</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-row" id="f-days-row" style="display:none;">
-      <div class="field" style="flex:2;">
-        <label>which days</label>
-        <div class="days-picker" id="f-days-picker"></div>
-      </div>
-    </div>
-    <div class="form-row" id="f-n-row" style="display:none;">
-      <div class="field" style="max-width:140px;">
-        <label>every N days</label>
-        <input type="number" id="f-n" min="2" max="30" value="3">
-      </div>
-    </div>
-    <div class="form-row" id="f-count-row" style="display:none;">
-      <div class="field" style="max-width:140px;">
-        <label>times / week</label>
-        <input type="number" id="f-count" min="1" max="7" value="3">
-      </div>
-    </div>
-    <div class="panel-actions">
-      <div class="panel-actions-left">
-        <button class="btn btn-primary" id="saveHabitBtn">save habit</button>
-        <button class="btn btn-ghost" id="cancelHabitBtn">cancel</button>
-      </div>
-      <button class="btn btn-danger" id="deleteHabitBtn" style="display:none;">remove habit</button>
-    </div>
-  </div>
-
-  <div class="toolbar">
-    <div class="tabs">
-      <div class="tab active" data-view="week">14-day</div>
-      <div class="tab" data-view="month">month</div>
-    </div>
-    <div class="weeknav" id="weeknav">
-      <button id="prevWeek">‹</button>
-      <span class="label" id="weekLabel">this period</span>
-      <button id="nextWeek">›</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div id="gridArea"></div>
-  </div>
-
-  <div class="grid12" id="metricsRow"></div>
-
-  <div class="grid12">
-    <div class="card col-5">
-      <div class="card-title">period completion</div>
-      <div class="donut-wrap" id="donutWrap"></div>
-    </div>
-    <div class="card col-7">
-      <div class="card-title">daily completion % <span class="sub">14 days</span></div>
-      <div class="bars" id="barsArea"></div>
-    </div>
-    <div class="card col-7">
-      <div class="card-title">habit completion — this period</div>
-      <div id="habitBars"></div>
-    </div>
-    <div class="card col-5">
-      <div class="card-title">streaks</div>
-      <div class="streak-list" id="streakList"></div>
-    </div>
-    <div class="card col-12">
-      <div class="card-title">weekly trend — last 6 weeks</div>
-      <div class="bars" id="trendBars" style="height:110px;"></div>
-    </div>
-  </div>
-
-  <div class="card pinned">
-    <div class="card-title">📌 general notes</div>
-    <textarea class="notes-general" id="generalNotes" placeholder="Anything on your mind — plans, reminders, reflections..."></textarea>
-  </div>
-
-  <div class="card">
-    <div class="card-title">day notes <span class="sub" id="daynotesRangeLbl"></span></div>
-    <div id="daynoteExpandedWrap"></div>
-    <div class="daynotes-row" id="daynotesRow"></div>
-  </div>
-
-  <footer>data saved locally, and to the cloud if sync is connected</footer>
+<main>
+<header><h1>Study timer</h1><nav class="tabs" id="tabs"></nav></header>
+<div id="app"></div>
+<div class="foot">
+  <button class="btn sm" data-act="export">Export backup</button>
+  <button class="btn sm" data-act="import">Import backup</button>
+  <input type="file" id="imp" accept="application/json" hidden>
 </div>
-
-<div id="sidebarOverlay"></div>
-<aside id="sidebar">
-  <div class="sidebar-head">
-    <h2 class="display">timetable</h2>
-    <button class="btn btn-ghost" id="closeSidebarBtn">✕ close</button>
-  </div>
-  <div class="sidebar-scroll">
-
-    <div class="tt-section">
-      <div class="tt-title">College Timetable</div>
-      <div class="tt-img-wrap">
-        <img id="ttImg" src="timetable.png" alt="College timetable"
-             onerror="this.style.display='none'; document.getElementById('ttImgFallback').style.display='block';">
-        <div id="ttImgFallback" class="tt-img-fallback" style="display:none;">
-          No <code>timetable.png</code> found yet.<br>Add a file named <code>timetable.png</code> next to <code>index.html</code> in your repo and it'll show up here.
-        </div>
-      </div>
-    </div>
-
-    <div class="tt-section">
-      <div class="tt-title">My Timetable</div>
-      <div class="tt-days" id="ttDays"></div>
-      <div class="tt-pool-title">subjects to be studied — drag onto a day</div>
-      <div class="tt-pool" id="ttPool"></div>
-      <div class="tt-add-subject">
-        <input type="text" id="ttNewSubject" placeholder="Add a custom subject...">
-        <button class="btn" id="ttAddSubjectBtn">+ add</button>
-      </div>
-      <div class="tt-hint">drag a subject chip onto a day · drag a placed chip back onto the pool (or tap ✕) to remove it</div>
-    </div>
-
-  </div>
-</aside>
-
+<p class="note">Saved in this browser only. Use Export to back up or move to another device.</p>
+</main>
+<datalist id="subs"></datalist>
 <script>
-(function(){
-  const STORAGE_KEY = 'ht_data_v3';
-  const SYNC_CFG_KEY = 'ht_sync_cfg_v1';
-  const DAY_LABELS_SHORT = ['S','M','T','W','T','F','S'];
-  const PERIOD_DAYS = 14;
-  const TT_DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat'];
-  const TT_FULL = {Mon:'MONDAY',Tue:'TUESDAY',Wed:'WEDNESDAY',Thu:'THURSDAY',Fri:'FRIDAY',Sat:'SATURDAY'};
-  const TT_JS_MAP = {1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri',6:'Sat'};
-  const DEFAULT_SUBJECTS = [
-    'ENVIRONMENTAL STUDIES',
-    'HUMAN RIGHTS AND CONSTITUTION (MLC)',
-    'COMPUTATIONAL MATHEMATICS - I',
-    'UNIVERSAL HUMAN VALUES AND PROFESSIONAL ETHICS (MLC)',
-    'APPLIED CHEMISTRY FOR ENGINEERS',
-    'FUNDAMENTALS OF ELECTRICAL ENGINEERING',
-    'PROGRAMMING FOR PROBLEM SOLVING',
-    'ENGINEERING MECHANICS & SMART BUILDING',
-    'COMPUTER AIDED ENGINEERING GRAPHICS',
-    'PROGRAMMING FOR PROBLEM SOLVING LAB'
-  ];
+const MODES={
+  college:{label:'College subject',short:'College',ph:'Which subject? e.g. Maths, Chemistry'},
+  ml:{label:'ML / DSA',short:'ML / DSA',ph:'Topic? e.g. Graphs, Linear regression'},
+  gym:{label:'Gym',short:'Gym',ph:'Workout? e.g. Push day, Legs'}
+};
+const MK=Object.keys(MODES);
+const mc=id=>'var(--m-'+id+')';
+const p=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const loc=ms=>{const d=new Date(ms);return dkey(ms)+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+const hm=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const dur=ms=>{const m=Math.round(ms/60000),h=Math.floor(m/60);return h?h+'h '+p(m%60)+'m':m+'m'};
+const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+p(Math.floor(s%3600/60))+':'+p(s%60)};
+const dayName=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})};
 
-  let state = {
-    habits: [],
-    completions: {},
-    notes: { general: '', daily: {} },
-    timetable: null
-  };
-  let currentView = 'week';
-  let periodOffset = 0;
-  let editingHabitId = null;
-  let expandedNoteDate = null;
+let S={sessions:[],active:null,doneDay:null,mode:'college',flt:'all'};
+let tab='today',editing=null,pendingDel=null,draft='',errMsg='';
 
-  let db=null, docRef=null, unsubscribe=null, lastPushedPayload=null, pushTimer=null;
+function normalize(){
+  S.sessions=Array.isArray(S.sessions)?S.sessions:[];
+  S.sessions.forEach(s=>{if(!MODES[s.mode])s.mode='college'});
+  if(S.active&&!MODES[S.active.mode])S.active.mode='college';
+  if(!MODES[S.mode])S.mode='college';
+  if(S.flt!=='all'&&!MODES[S.flt])S.flt='all';
+}
+try{const l=JSON.parse(localStorage.getItem('study-v2')||'null');if(l)S=Object.assign(S,l)}catch(e){}
+normalize();
 
-  function todayStr(){ return fmt(new Date()); }
-  function fmt(d){
-    const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
-    return `${y}-${m}-${day}`;
-  }
-  function addDays(d, n){ const r = new Date(d); r.setDate(r.getDate()+n); return r; }
-  function startOfWeek(d){
-    const r = new Date(d);
-    const day = r.getDay();
-    const diff = (day === 0 ? -6 : 1 - day);
-    r.setDate(r.getDate() + diff);
-    r.setHours(0,0,0,0);
-    return r;
-  }
-  function diffDays(a,b){ return Math.round((new Date(fmt(a)) - new Date(fmt(b))) / 86400000); }
-  function uid(){ return Math.random().toString(36).slice(2,10); }
+function persist(){try{localStorage.setItem('study-v2',JSON.stringify(S))}catch(e){}}
 
-  function defaultHabits(){
-    return [
-      { id: uid(), emoji:'🏋️', name:'Gym', freq:{type:'days', days:[1,3,5]}, createdAt: todayStr() },
-      { id: uid(), emoji:'☕', name:'Java Self-Study', freq:{type:'daily'}, createdAt: todayStr() },
-      { id: uid(), emoji:'📐', name:'Maths Practice', freq:{type:'every_n', n:3, anchor: todayStr()}, createdAt: todayStr() },
-      { id: uid(), emoji:'📚', name:'DSA Problems', freq:{type:'weekly_count', count:4}, createdAt: todayStr() },
-    ];
-  }
-  function defaultTimetable(){
-    const days = {};
-    TT_DAYS.forEach(k=> days[k] = []);
-    return { pool: DEFAULT_SUBJECTS.slice(), days };
-  }
-  function ensureShape(){
-    if(!state.habits) state.habits = [];
-    if(!state.completions) state.completions = {};
-    if(!state.notes) state.notes = { general:'', daily:{} };
-    if(!state.timetable) state.timetable = defaultTimetable();
-    TT_DAYS.forEach(k=>{ if(!state.timetable.days[k]) state.timetable.days[k] = []; });
-    if(!state.timetable.pool) state.timetable.pool = DEFAULT_SUBJECTS.slice();
-  }
+function dayList(key){
+  const ok=m=>S.flt==='all'||S.flt===m;
+  const L=S.sessions.filter(s=>dkey(s.start)===key&&ok(s.mode));
+  const a=S.active;
+  if(a&&dkey(a.start)===key&&ok(a.mode))L.push({id:'live',start:a.start,end:Date.now(),subject:a.subject,mode:a.mode,live:true});
+  return L.sort((x,y)=>x.start-y.start);
+}
+function stats(L){
+  if(!L.length)return null;
+  const total=L.reduce((t,s)=>t+(s.end-s.start),0);
+  const first=Math.min(...L.map(s=>s.start)),last=Math.max(...L.map(s=>s.end));
+  const by={},bm={};
+  L.forEach(s=>{const k=s.subject||'Unlabelled',d=s.end-s.start;by[k]=(by[k]||0)+d;bm[s.mode]=(bm[s.mode]||0)+d});
+  return{total,first,last,breaks:Math.max(0,last-first-total),longest:Math.max(...L.map(s=>s.end-s.start)),
+    subs:Object.entries(by).sort((a,b)=>b[1]-a[1]),modes:Object.entries(bm).sort((a,b)=>b[1]-a[1]),n:L.length};
+}
+function bars(rows,total,colorOf){
+  return rows.map(([n,v])=>'<div class="line"><span>'+esc(MODES[n]?MODES[n].label:n)+'</span><span>'+dur(v)+'</span></div><div class="bar"><i style="width:'+Math.round(v/total*100)+'%;background:'+colorOf(n)+'"></i></div>').join('');
+}
+function chips(){
+  return '<div class="chips">'+['all',...MK].map(f=>'<button class="'+(S.flt===f?'sel':'')+'" data-act="flt" data-id="'+f+'">'+(f==='all'?'All':MODES[f].short)+'</button>').join('')+'</div>';
+}
 
-  function load(){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(raw){ state = JSON.parse(raw); ensureShape(); }
-      else {
-        state = { habits: defaultHabits(), completions: {}, notes:{general:'', daily:{}}, timetable: defaultTimetable() };
-        saveLocal();
-      }
-    }catch(e){
-      state = { habits: defaultHabits(), completions: {}, notes:{general:'', daily:{}}, timetable: defaultTimetable() };
-      try{ saveLocal(); }catch(e2){}
-    }
-    render();
-    renderTimetable();
-    loadSyncCfgAndMaybeConnect();
-  }
-  function saveLocal(){
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    catch(e){ console.error('save failed', e); }
-  }
-  function save(){
-    saveLocal();
-    schedulePush();
+function today(){
+  const key=dkey(Date.now()),L=dayList(key),st=stats(L),a=S.active,mode=a?a.mode:S.mode;
+  let h='<section class="card timer'+(a?' on':'')+'" style="--mc:'+mc(mode)+'">';
+  h+='<div class="modes">'+MK.map(m=>'<button class="'+(m===mode?'sel':'')+'" style="--mc:'+mc(m)+'" data-act="mode" data-id="'+m+'">'+MODES[m].label+'</button>').join('')+'</div>';
+  h+='<div id="clock" class="clock">'+clock(a?Date.now()-a.start:0)+'</div>';
+  h+='<input type="text" id="subj" list="subs" maxlength="60" placeholder="'+esc(MODES[mode].ph)+'" value="'+esc(a?a.subject:draft)+'">';
+  if(a){
+    h+='<button class="btn main" data-act="stop">Stop</button>';
+    h+='<label class="small">Started at (forgot to start? move it earlier)<input type="datetime-local" id="astart" value="'+loc(a.start)+'" max="'+loc(Date.now())+'"></label>';
+  }else h+='<button class="btn main" data-act="start">Start timer</button>';
+  h+='<button class="btn done" data-act="done">Done for today</button></section>';
+
+  h+=chips();
+
+  if(S.doneDay===key&&!a&&st){
+    const top=st.subs[0];
+    h+='<section class="card wrap"><h2>Day wrap-up</h2><div class="stat"><b>'+dur(st.total)+' logged</b></div>'
+      +'<p>You worked from '+hm(st.first)+' to '+hm(st.last)+', across '+st.n+' session'+(st.n>1?'s':'')+', with '+dur(st.breaks)+' of breaks. Longest stretch: '+dur(st.longest)+'.'
+      +(st.modes.length>1?' Split: '+st.modes.map(([m,v])=>MODES[m].short+' '+dur(v)).join(', ')+'.':'')
+      +(top?' Most time went to '+esc(top[0])+' ('+dur(top[1])+').':'')+'</p></section>';
   }
 
-  function isDue(habit, date){
-    if(habit.freq.type === 'daily') return true;
-    if(habit.freq.type === 'days') return habit.freq.days.includes(date.getDay());
-    if(habit.freq.type === 'every_n'){
-      const anchor = new Date(habit.freq.anchor);
-      const d = diffDays(date, anchor);
-      if(d < 0) return false;
-      return d % habit.freq.n === 0;
-    }
-    if(habit.freq.type === 'weekly_count') return true;
-    return false;
-  }
-  function isDone(habitId, ds){ return !!(state.completions[ds] && state.completions[ds][habitId]); }
-  function toggleDone(habitId, ds){
-    if(!state.completions[ds]) state.completions[ds] = {};
-    if(state.completions[ds][habitId]) delete state.completions[ds][habitId];
-    else state.completions[ds][habitId] = true;
-    save();
-  }
-  function freqLabel(freq){
-    if(freq.type==='daily') return 'daily';
-    if(freq.type==='days') return freq.days.slice().sort().map(d=>DAY_LABELS_SHORT[d]).join('');
-    if(freq.type==='every_n') return `every ${freq.n}d`;
-    if(freq.type==='weekly_count') return `${freq.count}x/week`;
-    return '';
-  }
+  h+='<section class="card"><h2>Today</h2>';
+  if(st){
+    h+='<div class="grid"><div class="stat"><b id="live">'+dur(st.total)+'</b><span>Time logged</span></div>'
+     +'<div class="stat"><b>'+hm(st.first)+' – '+hm(st.last)+'</b><span>Working window</span></div>'
+     +'<div class="stat"><b>'+dur(st.breaks)+'</b><span>Breaks in between</span></div>'
+     +'<div class="stat"><b>'+st.n+'</b><span>Sessions</span></div></div>';
+  }else h+='<p class="empty">Nothing logged yet. Start the timer, or add a session you already did.</p>';
+  h+='</section>';
 
-  function computeStreak(habit){
-    let streak = 0;
-    let cursor = new Date(); cursor.setHours(0,0,0,0);
-    if(habit.freq.type === 'weekly_count') return weeklyCountStreak(habit);
-    for(let i=0;i<400;i++){
-      const ds = fmt(cursor);
-      if(isDue(habit, cursor)){
-        if(isDone(habit.id, ds)){ streak++; }
-        else {
-          if(ds === todayStr()){ cursor = addDays(cursor,-1); continue; }
-          break;
-        }
-      }
-      cursor = addDays(cursor, -1);
-    }
-    return streak;
-  }
-  function weeklyCountStreak(habit){
-    let streak = 0;
-    let ws = startOfWeek(new Date());
-    for(let w=0; w<52; w++){
-      let count = 0;
-      for(let i=0;i<7;i++){
-        const d = addDays(ws, i);
-        if(d > new Date()) continue;
-        if(isDone(habit.id, fmt(d))) count++;
-      }
-      if(w===0){
-        if(count >= habit.freq.count) streak++;
-        else { ws = addDays(ws,-7); continue; }
-      } else {
-        if(count >= habit.freq.count) streak++;
-        else break;
-      }
-      ws = addDays(ws, -7);
-    }
-    return streak;
-  }
+  if(st&&S.flt==='all'&&st.modes.length)h+='<section class="card"><h2>By mode</h2>'+bars(st.modes,st.total,mc)+'</section>';
+  if(st&&st.subs.length)h+='<section class="card"><h2>By subject / topic</h2>'+bars(st.subs,st.total,()=> 'var(--acc)')+'</section>';
 
-  function computeWeekStats(offsetWeeks){
-    const ws = addDays(startOfWeek(new Date()), offsetWeeks*7);
-    const days = Array.from({length:7}, (_,i)=> addDays(ws,i));
-    let totalDue=0, totalDone=0;
-    days.forEach(d=>{
-      state.habits.forEach(h=>{ if(isDue(h,d)){ totalDue++; if(isDone(h.id, fmt(d))) totalDone++; } });
-    });
-    return { totalDue, totalDone, pct: totalDue? Math.round(totalDone/totalDue*100):0 };
-  }
-
-  function computePeriodStats(offsetPeriods){
-    const ps = addDays(startOfWeek(new Date()), offsetPeriods*PERIOD_DAYS);
-    const days = Array.from({length:PERIOD_DAYS}, (_,i)=> addDays(ps,i));
-    let totalDue=0, totalDone=0;
-    const perDay = days.map(d=>{
-      let due=0, done=0;
-      state.habits.forEach(h=>{ if(isDue(h,d)){ due++; if(isDone(h.id, fmt(d))) done++; } });
-      totalDue+=due; totalDone+=done;
-      return {due,done, pct: due? Math.round(done/due*100):0, date:d};
-    });
-    return { perDay, totalDue, totalDone, pct: totalDue? Math.round(totalDone/totalDue*100):0, periodStart: ps };
-  }
-
-  function escapeHtml(s){
-    return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-
-  function render(){
-    renderPanelFreqFields();
-    renderPeriodLabel();
-    if(currentView === 'week') renderPeriodGrid(); else renderMonthGrid();
-    renderMetrics();
-    renderStats();
-    renderHabitBars();
-    renderTrend();
-    renderStreaks();
-    renderNotes();
-    document.getElementById('weeknav').style.visibility = currentView==='week' ? 'visible' : 'hidden';
-  }
-
-  function renderPeriodLabel(){
-    const ps = addDays(startOfWeek(new Date()), periodOffset*PERIOD_DAYS);
-    const pe = addDays(ps, PERIOD_DAYS-1);
-    const opts = {month:'short', day:'numeric'};
-    document.getElementById('weekLabel').textContent =
-      (periodOffset===0 ? 'current · ' : '') + ps.toLocaleDateString('en-US',opts) + ' – ' + pe.toLocaleDateString('en-US',opts);
-  }
-
-  function renderPeriodGrid(){
-    const area = document.getElementById('gridArea');
-    if(state.habits.length === 0){
-      area.innerHTML = `<div class="empty"><span class="big">◌</span>no habits yet — add your first one above</div>`;
-      return;
-    }
-    const ps = addDays(startOfWeek(new Date()), periodOffset*PERIOD_DAYS);
-    const days = Array.from({length:PERIOD_DAYS}, (_,i)=> addDays(ps,i));
-    const tds = todayStr();
-
-    let html = `<div class="grid-scroll"><table class="habit-table"><thead><tr><th class="name-col">habit</th>`;
-    days.forEach(d=>{
-      const isToday = fmt(d)===tds;
-      const hasNote = !!(state.notes.daily[fmt(d)] && state.notes.daily[fmt(d)].trim());
-      html += `<th class="${isToday?'weekday-hd today':'weekday-hd'}">${DAY_LABELS_SHORT[d.getDay()]}<span class="dnum">${d.getDate()}</span>${hasNote?'<span class="note-dot" title="has a note"></span>':''}</th>`;
-    });
-    html += `</tr></thead><tbody>`;
-
-    state.habits.forEach(h=>{
-      const streak = computeStreak(h);
-      html += `<tr><td class="name-col">
-        <div class="habit-name-cell" data-edit="${h.id}" title="click to edit">
-          <span class="habit-emoji">${h.emoji}</span>
-          <div class="habit-meta">
-            <span class="n">${escapeHtml(h.name)}${streak>0?`<span class="streak-badge">🔥${streak}</span>`:''}</span>
-            <span class="f">${freqLabel(h.freq)}</span>
-          </div>
-          <span class="edit-hint">✎ edit</span>
-        </div>
-      </td>`;
-      days.forEach(d=>{
-        const ds = fmt(d);
-        const due = isDue(h,d);
-        const future = d > new Date() && ds !== tds;
-        const done = isDone(h.id, ds);
-        const isToday = ds===tds;
-        if(!due){
-          html += `<td><div class="cell notdue">·</div></td>`;
-        } else {
-          html += `<td><div class="cell ${done?'done':''} ${isToday?'today':''}" data-toggle="${h.id}|${ds}" style="${future?'opacity:.4;pointer-events:none;':''}">${done?'✓':''}</div></td>`;
-        }
-      });
-      html += `</tr>`;
-    });
-    html += `</tbody></table></div>`;
-    area.innerHTML = html;
-
-    area.querySelectorAll('[data-toggle]').forEach(el=>{
-      el.addEventListener('click', ()=>{
-        const [hid, ds] = el.getAttribute('data-toggle').split('|');
-        toggleDone(hid, ds);
-        render();
-      });
-    });
-    area.querySelectorAll('[data-edit]').forEach(el=>{
-      el.addEventListener('click', ()=> openEditPanel(el.getAttribute('data-edit')));
-    });
-  }
-
-  function renderMonthGrid(){
-    const area = document.getElementById('gridArea');
-    if(state.habits.length === 0){
-      area.innerHTML = `<div class="empty"><span class="big">◌</span>no habits yet — add your first one above</div>`;
-      return;
-    }
-    const now = new Date();
-    const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
-    let html = '';
-    state.habits.forEach(h=>{
-      const streak = computeStreak(h);
-      html += `<div class="month-row">
-        <div class="habit-name-cell" data-edit="${h.id}" title="click to edit">
-          <span class="habit-emoji">${h.emoji}</span>
-          <div class="habit-meta">
-            <span class="n">${escapeHtml(h.name)}${streak>0?`<span class="streak-badge">🔥${streak}</span>`:''}</span>
-            <span class="f">${freqLabel(h.freq)}</span>
-          </div>
-        </div>
-        <div class="heatmap">`;
-      for(let i=1;i<=daysInMonth;i++){
-        const d = new Date(now.getFullYear(), now.getMonth(), i);
-        const ds = fmt(d);
-        const due = isDue(h,d);
-        const future = d > now;
-        const done = isDone(h.id, ds);
-        let cls = 'hm-cell';
-        if(!due) cls += ' notdue'; else if(future) cls += ' future'; else if(done) cls += ' done';
-        html += `<div class="${cls}" title="${ds}"></div>`;
-      }
-      html += `</div></div>`;
-    });
-    area.innerHTML = html;
-    area.querySelectorAll('[data-edit]').forEach(el=>{
-      el.addEventListener('click', ()=> openEditPanel(el.getAttribute('data-edit')));
-    });
-  }
-
-  function renderMetrics(){
-    const period = computePeriodStats(periodOffset);
-    const todayD = new Date();
-    let dueToday=0, doneToday=0;
-    state.habits.forEach(h=>{ if(isDue(h,todayD)){ dueToday++; if(isDone(h.id, todayStr())) doneToday++; } });
-    const todayPct = dueToday ? Math.round(doneToday/dueToday*100) : 0;
-    const bestStreak = state.habits.reduce((m,h)=> Math.max(m, computeStreak(h)), 0);
-
-    const tiles = [
-      {num: todayPct+'%', lbl:'today'},
-      {num: period.pct+'%', lbl:'this period'},
-      {num: bestStreak, lbl:'best streak'},
-      {num: state.habits.length, lbl:'active habits'},
-    ];
-    document.getElementById('metricsRow').innerHTML = tiles.map(t=>`
-      <div class="card col-3 metric">
-        <div class="num">${t.num}</div>
-        <div class="lbl">${t.lbl}</div>
-      </div>
-    `).join('');
-  }
-
-  function renderStats(){
-    const period = computePeriodStats(periodOffset);
-    const r=44, c=2*Math.PI*r;
-    const dash = c*period.pct/100;
-    document.getElementById('donutWrap').innerHTML = `
-      <svg width="112" height="112" viewBox="0 0 112 112">
-        <circle cx="56" cy="56" r="${r}" stroke="var(--border)" stroke-width="9" fill="none"/>
-        <circle cx="56" cy="56" r="${r}" stroke="var(--mint)" stroke-width="9" fill="none"
-          stroke-dasharray="${dash} ${c-dash}" stroke-linecap="round" transform="rotate(-90 56 56)"/>
-      </svg>
-      <div>
-        <div class="donut-num">${period.pct}%</div>
-        <div class="donut-sub">${period.totalDone}/${period.totalDue} completed</div>
-        <div class="donut-sub">this period</div>
-      </div>
-    `;
-
-    const tds = todayStr();
-    document.getElementById('barsArea').innerHTML = period.perDay.map(p=>{
-      const isToday = fmt(p.date)===tds;
-      const h = Math.max(p.pct,3);
-      return `<div class="bar-col">
-        <span class="bar-pct">${p.due? p.pct+'%':'–'}</span>
-        <div class="bar" style="height:${h}%;"></div>
-        <span class="bar-label" style="${isToday?'color:var(--amber);font-weight:600;':''}">${p.date.getDate()}</span>
-      </div>`;
-    }).join('');
-  }
-
-  function renderHabitBars(){
-    const period = computePeriodStats(periodOffset);
-    const days = period.perDay.map(p=>p.date);
-    const el = document.getElementById('habitBars');
-    if(state.habits.length===0){ el.innerHTML = `<div class="empty">no habits yet</div>`; return; }
-    el.innerHTML = state.habits.map(h=>{
-      let due=0, done=0;
-      days.forEach(d=>{ if(isDue(h,d)){ due++; if(isDone(h.id, fmt(d))) done++; } });
-      const pct = due? Math.round(done/due*100) : 0;
-      return `<div class="hbar-row">
-        <span class="lbl">${h.emoji} ${escapeHtml(h.name)}</span>
-        <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;"></div></div>
-        <span class="hbar-pct">${pct}%</span>
-      </div>`;
-    }).join('');
-  }
-
-  function renderTrend(){
-    const el = document.getElementById('trendBars');
-    const weeks = [];
-    for(let i=5;i>=0;i--) weeks.push(computeWeekStats(-i));
-    el.innerHTML = weeks.map((w,i)=>{
-      const h = Math.max(w.pct,3);
-      const label = i===5 ? 'this wk' : `wk -${5-i}`;
-      return `<div class="bar-col">
-        <span class="bar-pct">${w.totalDue? w.pct+'%':'–'}</span>
-        <div class="bar alt" style="height:${h}%;"></div>
-        <span class="bar-label">${label}</span>
-      </div>`;
-    }).join('');
-  }
-
-  function renderStreaks(){
-    const list = document.getElementById('streakList');
-    if(state.habits.length===0){ list.innerHTML = `<div class="empty">no habits to show streaks for yet</div>`; return; }
-    const sorted = state.habits.map(h=>({h, s:computeStreak(h)})).sort((a,b)=>b.s-a.s);
-    list.innerHTML = sorted.map(({h,s})=>`
-      <div class="streak-item">
-        <span>${h.emoji} ${escapeHtml(h.name)}</span>
-        <span class="flame">🔥 ${s} ${h.freq.type==='weekly_count' ? 'wk' : 'day'}${s===1?'':'s'}</span>
-      </div>
-    `).join('');
-  }
-
-  function renderNotes(){
-    const gn = document.getElementById('generalNotes');
-    if(document.activeElement !== gn) gn.value = state.notes.general || '';
-
-    const ps = addDays(startOfWeek(new Date()), periodOffset*PERIOD_DAYS);
-    const days = Array.from({length:PERIOD_DAYS}, (_,i)=> addDays(ps,i));
-    const pe = addDays(ps, PERIOD_DAYS-1);
-    const opts = {month:'short', day:'numeric'};
-    document.getElementById('daynotesRangeLbl').textContent =
-      '(' + ps.toLocaleDateString('en-US',opts) + ' – ' + pe.toLocaleDateString('en-US',opts) + ')';
-
-    const tds = todayStr();
-    const dsInRange = days.map(d=>fmt(d));
-
-    if(!expandedNoteDate || !dsInRange.includes(expandedNoteDate)){
-      expandedNoteDate = dsInRange.includes(tds) ? tds : dsInRange[0];
-    }
-
-    const expDate = expandedNoteDate;
-    const expD = days.find(d=> fmt(d)===expDate);
-    const isExpToday = expDate === tds;
-    const fullOpts = {weekday:'long', month:'long', day:'numeric'};
-    const expVal = state.notes.daily[expDate] || '';
-
-    document.getElementById('daynoteExpandedWrap').innerHTML = `
-      <div class="daynote-expanded">
-        <div class="hd">
-          <span class="t">${expD.toLocaleDateString('en-US', fullOpts)}</span>
-          ${isExpToday ? '<span class="today-flag">● today</span>' : ''}
-        </div>
-        <textarea id="expandedNoteArea" placeholder="- point one&#10;- point two&#10;- point three...">${escapeHtml(expVal)}</textarea>
-      </div>
-    `;
-    const ta = document.getElementById('expandedNoteArea');
-    ta.addEventListener('input', ()=>{
-      state.notes.daily[expDate] = ta.value;
-      save();
-    });
-    ta.addEventListener('blur', ()=>{ renderNotes(); if(currentView==='week') renderPeriodGrid(); });
-
-    const row = document.getElementById('daynotesRow');
-    row.innerHTML = days.map(d=>{
-      const ds = fmt(d);
-      const isToday = ds===tds;
-      const isActive = ds===expDate;
-      const hasNote = !!(state.notes.daily[ds] && state.notes.daily[ds].trim());
-      return `<div class="daynote-chip ${isActive?'active':''} ${isToday?'today':''}" data-selectday="${ds}">
-        <div>${DAY_LABELS_SHORT[d.getDay()]} ${d.getDate()}</div>
-        ${hasNote ? '<div class="cdot"></div>' : ''}
-      </div>`;
-    }).join('');
-    row.querySelectorAll('[data-selectday]').forEach(chip=>{
-      chip.addEventListener('click', ()=>{
-        expandedNoteDate = chip.getAttribute('data-selectday');
-        renderNotes();
-      });
-    });
-  }
-
-  document.getElementById('generalNotes').addEventListener('input', (e)=>{
-    state.notes.general = e.target.value;
-    save();
+  h+='<section class="card"><h2>Sessions</h2>';
+  if(editing)h+=editor();
+  L.forEach(s=>{
+    h+='<div class="sess"><div style="--c:'+mc(s.mode)+'"><strong>'+esc(s.subject||'Unlabelled')+'</strong><small>'+MODES[s.mode].short+' · '+hm(s.start)+' – '+(s.live?'running':hm(s.end))+' · '+dur(s.end-s.start)+'</small></div>';
+    if(!s.live)h+='<div class="acts"><button class="btn sm" data-act="edit" data-id="'+s.id+'">Edit</button><button class="btn sm warn" data-act="del" data-id="'+s.id+'">'+(pendingDel===s.id?'Sure?':'Delete')+'</button></div>';
+    h+='</div>';
   });
+  if(!editing)h+='<button class="btn" style="margin-top:10px" data-act="add">Add a session by hand</button>';
+  return h+'</section>';
+}
 
-  const daysPicker = document.getElementById('f-days-picker');
-  let selectedDays = new Set([1,3,5]);
-  function renderDaysPicker(){
-    daysPicker.innerHTML = DAY_LABELS_SHORT.map((lbl,i)=>
-      `<div class="day-chip ${selectedDays.has(i)?'sel':''}" data-day="${i}">${lbl}</div>`
-    ).join('');
-    daysPicker.querySelectorAll('.day-chip').forEach(el=>{
-      el.addEventListener('click', ()=>{
-        const d = parseInt(el.getAttribute('data-day'));
-        if(selectedDays.has(d)) selectedDays.delete(d); else selectedDays.add(d);
-        renderDaysPicker();
-      });
-    });
-  }
-  renderDaysPicker();
+function editor(){
+  const s=editing==='new'?{start:Date.now()-3600000,end:Date.now(),subject:'',mode:S.mode}:S.sessions.find(x=>x.id===editing);
+  if(!s)return'';
+  return '<div class="ed card">'
+   +'<label class="small" style="margin:0">Mode<select id="e-mode">'+MK.map(m=>'<option value="'+m+'"'+(m===s.mode?' selected':'')+'>'+MODES[m].label+'</option>').join('')+'</select></label>'
+   +'<input type="text" id="e-subj" list="subs" maxlength="60" placeholder="Subject / topic" value="'+esc(s.subject||'')+'">'
+   +'<label class="small" style="margin:0">Start<input type="datetime-local" id="e-start" value="'+loc(s.start)+'"></label>'
+   +'<label class="small" style="margin:0">End<input type="datetime-local" id="e-end" value="'+loc(s.end)+'"></label>'
+   +(errMsg?'<div class="err">'+esc(errMsg)+'</div>':'')
+   +'<div class="acts"><button class="btn main" style="width:auto" data-act="save">Save</button><button class="btn" data-act="cancel">Cancel</button></div></div>';
+}
 
-  function renderPanelFreqFields(){
-    const freq = document.getElementById('f-freq').value;
-    document.getElementById('f-days-row').style.display = freq==='days' ? 'flex' : 'none';
-    document.getElementById('f-n-row').style.display = freq==='every_n' ? 'flex' : 'none';
-    document.getElementById('f-count-row').style.display = freq==='weekly_count' ? 'flex' : 'none';
-  }
-  document.getElementById('f-freq').addEventListener('change', renderPanelFreqFields);
-
-  function openAddPanel(){
-    editingHabitId = null;
-    document.getElementById('panelTitle').textContent = 'new habit';
-    document.getElementById('saveHabitBtn').textContent = 'save habit';
-    document.getElementById('deleteHabitBtn').style.display = 'none';
-    document.getElementById('f-emoji').value = '✅';
-    document.getElementById('f-name').value = '';
-    document.getElementById('f-freq').value = 'daily';
-    document.getElementById('f-n').value = 3;
-    document.getElementById('f-count').value = 3;
-    selectedDays = new Set([1,3,5]);
-    renderDaysPicker();
-    renderPanelFreqFields();
-    document.getElementById('addPanel').classList.add('open');
-    document.getElementById('addPanel').scrollIntoView({behavior:'smooth', block:'nearest'});
-  }
-
-  function openEditPanel(habitId){
-    const h = state.habits.find(x=>x.id===habitId);
-    if(!h) return;
-    editingHabitId = habitId;
-    document.getElementById('panelTitle').textContent = 'edit habit';
-    document.getElementById('saveHabitBtn').textContent = 'save changes';
-    document.getElementById('deleteHabitBtn').style.display = 'inline-flex';
-    document.getElementById('f-emoji').value = h.emoji;
-    document.getElementById('f-name').value = h.name;
-    document.getElementById('f-freq').value = h.freq.type;
-    if(h.freq.type === 'days') selectedDays = new Set(h.freq.days);
-    else selectedDays = new Set([1,3,5]);
-    document.getElementById('f-n').value = h.freq.type==='every_n' ? h.freq.n : 3;
-    document.getElementById('f-count').value = h.freq.type==='weekly_count' ? h.freq.count : 3;
-    renderDaysPicker();
-    renderPanelFreqFields();
-    document.getElementById('addPanel').classList.add('open');
-    document.getElementById('addPanel').scrollIntoView({behavior:'smooth', block:'nearest'});
-  }
-
-  document.getElementById('addHabitBtn').addEventListener('click', openAddPanel);
-  document.getElementById('cancelHabitBtn').addEventListener('click', ()=>{
-    document.getElementById('addPanel').classList.remove('open');
+function history(){
+  const days=[];
+  for(let i=0;i<14;i++)days.push(dkey(Date.now()-i*86400000));
+  const data=days.map(k=>({k,st:stats(dayList(k))}));
+  const max=Math.max(1,...data.map(d=>d.st?d.st.total:0));
+  const wk=data.slice(0,7),wkTot=wk.reduce((t,d)=>t+(d.st?d.st.total:0),0),wkDays=wk.filter(d=>d.st).length;
+  let h=chips();
+  h+='<section class="card"><h2>Last 7 days</h2><div class="grid"><div class="stat"><b>'+dur(wkTot)+'</b><span>Total logged</span></div>'
+    +'<div class="stat"><b>'+(wkDays?dur(wkTot/wkDays):'0m')+'</b><span>Average per active day</span></div>'
+    +'<div class="stat"><b>'+wkDays+' / 7</b><span>Active days</span></div></div></section>';
+  h+='<section class="card"><h2>Daily hours</h2>';
+  data.forEach(d=>{
+    h+='<div class="line"><span>'+dayName(d.k)+'</span><span>'+(d.st?dur(d.st.total)+' · '+hm(d.st.first)+'–'+hm(d.st.last):'–')+'</span></div>'
+     +'<div class="bar"><i style="width:'+(d.st?Math.round(d.st.total/max*100):0)+'%;background:var(--acc)"></i></div>';
   });
-  document.getElementById('deleteHabitBtn').addEventListener('click', ()=>{
-    if(!editingHabitId) return;
-    if(confirm('Remove this habit? Its history will be kept but hidden.')){
-      state.habits = state.habits.filter(h=>h.id !== editingHabitId);
-      save();
-      editingHabitId = null;
-      document.getElementById('addPanel').classList.remove('open');
-      render();
-    }
-  });
-  document.getElementById('saveHabitBtn').addEventListener('click', ()=>{
-    const name = document.getElementById('f-name').value.trim();
-    if(!name){ alert('Give the habit a name first.'); return; }
-    const emoji = document.getElementById('f-emoji').value.trim() || '⭐';
-    const freqType = document.getElementById('f-freq').value;
-    let freq;
-    if(freqType==='daily') freq = {type:'daily'};
-    else if(freqType==='days') freq = {type:'days', days: Array.from(selectedDays)};
-    else if(freqType==='every_n') freq = {type:'every_n', n: parseInt(document.getElementById('f-n').value)||3, anchor: todayStr()};
-    else freq = {type:'weekly_count', count: parseInt(document.getElementById('f-count').value)||3};
+  h+='</section>';
+  const all=stats(days.flatMap(k=>dayList(k)));
+  if(all&&S.flt==='all')h+='<section class="card"><h2>By mode, last 14 days</h2>'+bars(all.modes,all.total,mc)+'</section>';
+  if(all)h+='<section class="card"><h2>By subject / topic, last 14 days</h2>'+bars(all.subs,all.total,()=>'var(--acc)')+'</section>';
+  return h;
+}
 
-    if(editingHabitId){
-      const h = state.habits.find(x=>x.id===editingHabitId);
-      if(h){
-        h.emoji = emoji; h.name = name;
-        if(freq.type === 'every_n' && h.freq.type === 'every_n') freq.anchor = h.freq.anchor;
-        h.freq = freq;
-      }
-    } else {
-      state.habits.push({ id: uid(), emoji, name, freq, createdAt: todayStr() });
-    }
-    save();
-    editingHabitId = null;
-    document.getElementById('addPanel').classList.remove('open');
-    render();
-  });
+function render(){
+  document.getElementById('tabs').innerHTML=['today','history'].map(t=>'<button class="'+(tab===t?'sel':'')+'" data-act="tab" data-id="'+t+'">'+(t==='today'?'Today':'History')+'</button>').join('');
+  const cur=S.active?S.active.mode:S.mode;
+  const names=[...new Set(S.sessions.filter(s=>s.mode===cur).map(s=>s.subject).filter(Boolean))];
+  document.getElementById('subs').innerHTML=names.map(n=>'<option value="'+esc(n)+'">').join('');
+  document.getElementById('app').innerHTML=tab==='today'?today():history();
+}
 
-  document.querySelectorAll('.tab').forEach(t=>{
-    t.addEventListener('click', ()=>{
-      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-      t.classList.add('active');
-      currentView = t.getAttribute('data-view');
-      render();
-    });
-  });
-  document.getElementById('prevWeek').addEventListener('click', ()=>{ periodOffset--; render(); });
-  document.getElementById('nextWeek').addEventListener('click', ()=>{ if(periodOffset<0){periodOffset++; render();} });
-
-  function openSidebar(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('open'); }
-  function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
-  document.getElementById('openSidebarBtn').addEventListener('click', openSidebar);
-  document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
-  document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
-
-  function renderTimetable(){
-    const jsDay = new Date().getDay();
-    const todayKey = TT_JS_MAP[jsDay] || null;
-
-    const daysWrap = document.getElementById('ttDays');
-    daysWrap.innerHTML = TT_DAYS.map(dayKey=>{
-      const items = state.timetable.days[dayKey] || [];
-      const chipsHtml = items.length ? items.map((name,idx)=>`
-        <div class="tt-chip" draggable="true" data-day="${dayKey}" data-idx="${idx}">
-          <span>${escapeHtml(name)}</span><span class="x" data-remove="${dayKey}|${idx}">✕</span>
-        </div>`).join('') : `<div class="tt-empty-hint">drop subjects here</div>`;
-      return `<div class="tt-day ${dayKey===todayKey?'today':''}">
-        <div class="tt-day-hd"><span>${TT_FULL[dayKey]}</span>${dayKey===todayKey?'<span>today</span>':''}</div>
-        <div class="tt-slots" data-dropday="${dayKey}">${chipsHtml}</div>
-      </div>`;
-    }).join('');
-
-    daysWrap.querySelectorAll('.tt-chip').forEach(chip=>{
-      chip.addEventListener('dragstart', (e)=>{
-        const day = chip.getAttribute('data-day');
-        const idx = parseInt(chip.getAttribute('data-idx'));
-        e.dataTransfer.setData('text/plain', JSON.stringify({type:'placed', day, idx, name: state.timetable.days[day][idx]}));
-      });
-    });
-    daysWrap.querySelectorAll('[data-remove]').forEach(btn=>{
-      btn.addEventListener('click', (e)=>{
-        e.stopPropagation();
-        const [day, idx] = btn.getAttribute('data-remove').split('|');
-        state.timetable.days[day].splice(parseInt(idx),1);
-        save(); renderTimetable();
-      });
-    });
-    daysWrap.querySelectorAll('.tt-slots').forEach(zone=>{
-      zone.addEventListener('dragover', (e)=>{ e.preventDefault(); zone.classList.add('dragover'); });
-      zone.addEventListener('dragleave', ()=> zone.classList.remove('dragover'));
-      zone.addEventListener('drop', (e)=>{
-        e.preventDefault();
-        zone.classList.remove('dragover');
-        const destDay = zone.getAttribute('data-dropday');
-        let data;
-        try{ data = JSON.parse(e.dataTransfer.getData('text/plain')); }catch(err){ return; }
-        if(data.type === 'pool'){
-          state.timetable.days[destDay].push(data.name);
-        } else if(data.type === 'placed'){
-          if(data.day !== destDay){
-            const arr = state.timetable.days[data.day];
-            if(arr[data.idx] !== undefined){
-              arr.splice(data.idx,1);
-              state.timetable.days[destDay].push(data.name);
-            }
-          }
-        }
-        save(); renderTimetable();
-      });
-    });
-
-    const poolWrap = document.getElementById('ttPool');
-    poolWrap.innerHTML = state.timetable.pool.map(name=>
-      `<div class="tt-pool-chip" draggable="true" data-poolname="${escapeHtml(name)}">${escapeHtml(name)}</div>`
-    ).join('');
-    poolWrap.querySelectorAll('.tt-pool-chip').forEach(chip=>{
-      chip.addEventListener('dragstart', (e)=>{
-        e.dataTransfer.setData('text/plain', JSON.stringify({type:'pool', name: chip.getAttribute('data-poolname')}));
-      });
-    });
-    poolWrap.addEventListener('dragover', (e)=>{ e.preventDefault(); poolWrap.classList.add('dragover'); });
-    poolWrap.addEventListener('dragleave', ()=> poolWrap.classList.remove('dragover'));
-    poolWrap.addEventListener('drop', (e)=>{
-      e.preventDefault();
-      poolWrap.classList.remove('dragover');
-      let data;
-      try{ data = JSON.parse(e.dataTransfer.getData('text/plain')); }catch(err){ return; }
-      if(data.type === 'placed'){
-        const arr = state.timetable.days[data.day];
-        if(arr[data.idx] !== undefined){ arr.splice(data.idx,1); save(); renderTimetable(); }
-      }
-    });
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id,now=Date.now();
+  if(a!=='del')pendingDel=null;
+  if(a==='tab'){tab=id}
+  else if(a==='flt'){S.flt=id;persist()}
+  else if(a==='mode'){S.mode=id;if(S.active)S.active.mode=id;persist()}
+  else if(a==='start'){const el=document.getElementById('subj');S.active={start:now,subject:(el?el.value:draft).trim(),mode:S.mode};S.doneDay=null;persist()}
+  else if(a==='stop'||a==='done'){
+    if(S.active){S.sessions.push({id:uid(),start:S.active.start,end:now,subject:S.active.subject,mode:S.active.mode});S.active=null;draft=''}
+    if(a==='done')S.doneDay=dkey(now);
+    persist();tab='today';
   }
-
-  document.getElementById('ttAddSubjectBtn').addEventListener('click', ()=>{
-    const input = document.getElementById('ttNewSubject');
-    const val = input.value.trim();
-    if(!val) return;
-    state.timetable.pool.push(val.toUpperCase());
-    input.value = '';
-    save(); renderTimetable();
-  });
-  document.getElementById('ttNewSubject').addEventListener('keydown', (e)=>{
-    if(e.key === 'Enter') document.getElementById('ttAddSubjectBtn').click();
-  });
-
-  function setSyncStatus(s){
-    const el = document.getElementById('syncStatus');
-    if(!el) return;
-    if(s==='connected'){ el.textContent = '●'; el.style.color='var(--mint)'; el.title='synced'; }
-    else if(s==='error'){ el.textContent = '●'; el.style.color='var(--red)'; el.title='sync error'; }
-    else { el.textContent = '○'; el.style.color='var(--text-faint)'; el.title='not connected'; }
+  else if(a==='add'){editing='new';errMsg=''}
+  else if(a==='edit'){editing=id;errMsg=''}
+  else if(a==='cancel'){editing=null;errMsg=''}
+  else if(a==='del'){if(pendingDel===id){S.sessions=S.sessions.filter(s=>s.id!==id);pendingDel=null;persist()}else pendingDel=id}
+  else if(a==='save'){
+    const st=new Date(document.getElementById('e-start').value).getTime(),en=new Date(document.getElementById('e-end').value).getTime();
+    const sub=document.getElementById('e-subj').value.trim(),mode=document.getElementById('e-mode').value;
+    if(!st||!en||en<=st){errMsg='End time must be after the start time.';render();return}
+    if(editing==='new')S.sessions.push({id:uid(),start:st,end:en,subject:sub,mode});
+    else{const s=S.sessions.find(x=>x.id===editing);if(s){s.start=st;s.end=en;s.subject=sub;s.mode=mode}}
+    editing=null;errMsg='';persist();
   }
-
-  function schedulePush(){
-    if(!docRef) return;
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(pushToCloud, 700);
+  else if(a==='export'){
+    const url=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
+    const l=document.createElement('a');l.href=url;l.download='study-backup-'+dkey(now)+'.json';document.body.appendChild(l);l.click();l.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);return;
   }
-  function pushToCloud(){
-    if(!docRef) return;
-    const payload = JSON.stringify(state);
-    lastPushedPayload = payload;
-    docRef.set({ payload, updatedAt: Date.now() }).then(()=>{
-      setSyncStatus('connected');
-    }).catch(e=>{ console.error('push failed', e); setSyncStatus('error'); });
+  else if(a==='import'){document.getElementById('imp').click();return}
+  render();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='subj'){if(S.active)S.active.subject=e.target.value;else draft=e.target.value}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='subj'&&S.active)persist();
+  if(e.target.id==='astart'){const v=new Date(e.target.value).getTime();if(v&&v<=Date.now()){S.active.start=v;persist();render()}}
+  if(e.target.id==='imp'){
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.sessions))throw 0;S=Object.assign({sessions:[],active:null,doneDay:null,mode:'college',flt:'all'},d);normalize();persist();render()}catch(x){alert('That file is not a valid backup.')}};
+    r.readAsText(f);e.target.value='';
   }
+});
 
-  function fillSyncForm(cfg){
-    document.getElementById('sy-apiKey').value = cfg.apiKey||'';
-    document.getElementById('sy-authDomain').value = cfg.authDomain||'';
-    document.getElementById('sy-projectId').value = cfg.projectId||'';
-    document.getElementById('sy-appId').value = cfg.appId||'';
-    document.getElementById('sy-code').value = cfg.syncCode||'';
-  }
+setInterval(()=>{
+  if(!S.active)return;
+  const c=document.getElementById('clock');if(c)c.textContent=clock(Date.now()-S.active.start);
+  const l=document.getElementById('live');if(l){const st=stats(dayList(dkey(Date.now())));if(st)l.textContent=dur(st.total)}
+  document.title=clock(Date.now()-S.active.start)+' · Study timer';
+},1000);
 
-  function connectSync(cfg, silent){
-    try{
-      if(typeof firebase === 'undefined'){
-        if(!silent) alert('Sync library failed to load — check your connection and try again.');
-        setSyncStatus('error');
-        return;
-      }
-      if(!firebase.apps || !firebase.apps.length){
-        firebase.initializeApp({
-          apiKey: cfg.apiKey,
-          authDomain: cfg.authDomain,
-          projectId: cfg.projectId,
-          appId: cfg.appId
-        });
-      }
-      db = firebase.firestore();
-      docRef = db.collection('habitgrid').doc(cfg.syncCode);
-      if(unsubscribe) unsubscribe();
-      unsubscribe = docRef.onSnapshot(snap=>{
-        if(snap.exists){
-          const remote = snap.data();
-          if(remote && remote.payload && remote.payload !== lastPushedPayload){
-            try{
-              state = JSON.parse(remote.payload);
-              ensureShape();
-              saveLocal();
-              render();
-              renderTimetable();
-            }catch(e){ console.error('bad remote payload', e); }
-          }
-        } else {
-          pushToCloud();
-        }
-        setSyncStatus('connected');
-      }, err=>{
-        console.error('sync listener error', err);
-        setSyncStatus('error');
-      });
-      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg));
-      setSyncStatus('connected');
-    }catch(e){
-      console.error(e);
-      if(!silent) alert('Could not connect — double check your config values.');
-      setSyncStatus('error');
-    }
-  }
-
-  function loadSyncCfgAndMaybeConnect(){
-    try{
-      const raw = localStorage.getItem(SYNC_CFG_KEY);
-      if(raw){
-        const cfg = JSON.parse(raw);
-        fillSyncForm(cfg);
-        connectSync(cfg, true);
-      }
-    }catch(e){}
-  }
-
-  document.getElementById('openSyncBtn').addEventListener('click', ()=>{
-    document.getElementById('syncPanel').classList.toggle('open');
-  });
-  document.getElementById('cancelSyncBtn').addEventListener('click', ()=>{
-    document.getElementById('syncPanel').classList.remove('open');
-  });
-  document.getElementById('connectSyncBtn').addEventListener('click', ()=>{
-    const cfg = {
-      apiKey: document.getElementById('sy-apiKey').value.trim(),
-      authDomain: document.getElementById('sy-authDomain').value.trim(),
-      projectId: document.getElementById('sy-projectId').value.trim(),
-      appId: document.getElementById('sy-appId').value.trim(),
-      syncCode: document.getElementById('sy-code').value.trim(),
-    };
-    if(!cfg.apiKey || !cfg.projectId || !cfg.appId || !cfg.syncCode){
-      alert('Fill in API key, Project ID, App ID, and a sync code — get the first three from your Firebase project settings.');
-      return;
-    }
-    if(!cfg.authDomain) cfg.authDomain = cfg.projectId + '.firebaseapp.com';
-    connectSync(cfg, false);
-    document.getElementById('syncPanel').classList.remove('open');
-  });
-
-  load();
-})();
+render();
 </script>
 </body>
 </html>
