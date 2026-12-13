@@ -66,12 +66,20 @@ h2{font-size:15px;margin:0 0 10px;font-weight:600;color:var(--mute)}
 .foot{display:flex;gap:8px;justify-content:center;margin-top:18px}
 .note{color:var(--mute);font-size:12px;text-align:center;margin-top:10px}
 .empty{color:var(--mute);margin:0}
+.m{padding:12px;text-align:center}
+.m .modes{margin-bottom:4px}
+.m .modes button{font-size:12px;padding:7px 2px}
+.m .clock{font-size:46px;margin:10px 0 8px}
+.m.on .clock{color:var(--mc)}
+.m #subj{margin:6px 0 10px;padding:8px;font-size:14px}
+.m .btn.main{background:var(--mc);border-color:var(--mc);color:var(--onm);padding:11px;font-size:16px}
+.mtot{color:var(--mute);font-size:13px;margin-top:10px}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Study timer</h1><nav class="tabs" id="tabs"></nav></header>
+<header><h1>Study timer</h1><div class="acts" style="align-items:center"><button class="btn sm" data-act="pop">Pop out</button><nav class="tabs" id="tabs"></nav></div></header>
 <div id="app"></div>
 <div class="foot">
   <button class="btn sm" data-act="export">Export backup</button>
@@ -79,6 +87,7 @@ h2{font-size:15px;margin:0 0 10px;font-weight:600;color:var(--mute)}
   <input type="file" id="imp" accept="application/json" hidden>
 </div>
 <p class="note">Saved in this browser only. Use Export to back up or move to another device.</p>
+<p class="note">Pop out opens a small timer window. Chrome keeps it on top by itself. In Firefox, right-click its title bar and pick Always on Top (or press Alt+Space). Keep this main tab open while it runs.</p>
 </main>
 <datalist id="subs"></datalist>
 <script>
@@ -224,14 +233,14 @@ function render(){
 }
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(!b)return;
-  const a=b.dataset.act,id=b.dataset.id,now=Date.now();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)doAct(b.dataset.act,b.dataset.id,e.target.ownerDocument)});
+function doAct(a,id,doc){
+  const now=Date.now();
   if(a!=='del')pendingDel=null;
   if(a==='tab'){tab=id}
   else if(a==='flt'){S.flt=id;persist()}
   else if(a==='mode'){S.mode=id;if(S.active)S.active.mode=id;persist()}
-  else if(a==='start'){const el=document.getElementById('subj');S.active={start:now,subject:(el?el.value:draft).trim(),mode:S.mode};S.doneDay=null;persist()}
+  else if(a==='start'){const el=doc.getElementById('subj');S.active={start:now,subject:(el?el.value:draft).trim(),mode:S.mode};S.doneDay=null;persist()}
   else if(a==='stop'||a==='done'){
     if(S.active){S.sessions.push({id:uid(),start:S.active.start,end:now,subject:S.active.subject,mode:S.active.mode});S.active=null;draft=''}
     if(a==='done')S.doneDay=dkey(now);
@@ -255,8 +264,9 @@ document.addEventListener('click',e=>{
     setTimeout(()=>URL.revokeObjectURL(url),1000);return;
   }
   else if(a==='import'){document.getElementById('imp').click();return}
-  render();
-});
+  else if(a==='pop'){popOut();return}
+  render();renderMini();
+}
 document.addEventListener('input',e=>{
   if(e.target.id==='subj'){if(S.active)S.active.subject=e.target.value;else draft=e.target.value}
 });
@@ -277,6 +287,45 @@ setInterval(()=>{
   const l=document.getElementById('live');if(l){const st=stats(dayList(dkey(Date.now())));if(st)l.textContent=dur(st.total)}
   document.title=clock(Date.now()-S.active.start)+' · Study timer';
 },1000);
+
+let mini=null;
+function todayAll(){const f=S.flt;S.flt='all';const st=stats(dayList(dkey(Date.now())));S.flt=f;return st}
+function miniHTML(){
+  const a=S.active,mode=a?a.mode:S.mode,st=todayAll();
+  return '<div class="m'+(a?' on':'')+'" style="--mc:'+mc(mode)+'">'
+   +'<div class="modes">'+MK.map(m=>'<button class="'+(m===mode?'sel':'')+'" style="--mc:'+mc(m)+'" data-act="mode" data-id="'+m+'">'+MODES[m].short+'</button>').join('')+'</div>'
+   +'<div id="clock" class="clock">'+clock(a?Date.now()-a.start:0)+'</div>'
+   +'<input type="text" id="subj" list="subs" maxlength="60" placeholder="'+esc(MODES[mode].ph)+'" value="'+esc(a?a.subject:draft)+'">'
+   +'<button class="btn main" data-act="'+(a?'stop':'start')+'">'+(a?'Stop':'Start')+'</button>'
+   +'<div class="mtot" id="mtot">Today: '+(st?dur(st.total):'0m')+'</div>'
+   +document.getElementById('subs').outerHTML+'</div>';
+}
+function renderMini(){
+  if(!mini||mini.closed){mini=null;return}
+  const root=mini.document.getElementById('mini');if(root)root.innerHTML=miniHTML();
+}
+function tickMini(){
+  if(!mini||mini.closed||!S.active)return;
+  const d=mini.document,c=d.getElementById('clock');if(c)c.textContent=clock(Date.now()-S.active.start);
+  const t=d.getElementById('mtot'),st=todayAll();if(t&&st)t.textContent='Today: '+dur(st.total);
+}
+async function popOut(){
+  if(mini&&!mini.closed){mini.focus();return}
+  let w=null;
+  try{if(window.documentPictureInPicture)w=await documentPictureInPicture.requestWindow({width:320,height:310})}catch(e){}
+  if(!w)w=window.open('','studymini','popup=yes,width=320,height=310');
+  if(!w){alert('The browser blocked the pop-up. Allow pop-ups for this site and try again.');return}
+  document.querySelectorAll('style,link[rel=stylesheet]').forEach(n=>w.document.head.appendChild(n.cloneNode(true)));
+  w.document.title='Study timer';
+  w.document.body.style.margin='0';
+  w.document.body.innerHTML='<div id="mini"></div>';
+  w.document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)doAct(b.dataset.act,b.dataset.id,w.document)});
+  w.document.addEventListener('input',e=>{if(e.target.id==='subj'){if(S.active)S.active.subject=e.target.value;else draft=e.target.value}});
+  w.document.addEventListener('change',e=>{if(e.target.id==='subj'&&S.active)persist()});
+  w.addEventListener('pagehide',()=>{mini=null});
+  w.setInterval(tickMini,1000);
+  mini=w;renderMini();
+}
 
 render();
 </script>
