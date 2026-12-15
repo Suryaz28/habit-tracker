@@ -154,6 +154,9 @@ function today(){
   if(a){
     h+='<button class="btn main" data-act="stop">Stop</button>';
     h+='<label class="small">Started at (forgot to start? move it earlier)<input type="datetime-local" id="astart" value="'+loc(a.start)+'" max="'+loc(Date.now())+'"></label>';
+    h+='<label class="small">Left it running? Pick when you really stopped<input type="datetime-local" id="aend" value="'+loc(Date.now())+'" min="'+loc(a.start)+'" max="'+loc(Date.now())+'"></label>'
+      +(errMsg?'<div class="err" style="text-align:left;margin-top:6px">'+esc(errMsg)+'</div>':'')
+      +'<div class="grid" style="margin-top:10px"><button class="btn" data-act="stopat">Stop at that time</button><button class="btn warn" data-act="discard">'+(pendingDel==='live'?'Sure? Discard':'Discard timer')+'</button></div>';
   }else h+='<button class="btn main" data-act="start">Start timer</button>';
   h+='<button class="btn done" data-act="done">Done for today</button></section>';
 
@@ -236,7 +239,18 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)doAct(b.dataset.act,b.dataset.id,e.target.ownerDocument)});
 function doAct(a,id,doc){
   const now=Date.now();
-  if(a!=='del')pendingDel=null;
+  if(a!=='del'&&a!=='discard')pendingDel=null;
+  if(a!=='stopat'&&a!=='save')errMsg='';
+  if(a==='stopat'&&S.active){
+    const v=new Date(document.getElementById('aend').value).getTime();
+    if(!v||v<=S.active.start||v>now+60000){errMsg='Pick a time after the start and not in the future.';render();return}
+    S.sessions.push({id:uid(),start:S.active.start,end:v,subject:S.active.subject,mode:S.active.mode});
+    S.active=null;draft='';errMsg='';persist();render();renderMini();return;
+  }
+  if(a==='discard'){
+    if(pendingDel==='live'){S.active=null;pendingDel=null;persist()}else pendingDel='live';
+    render();renderMini();return;
+  }
   if(a==='tab'){tab=id}
   else if(a==='flt'){S.flt=id;persist()}
   else if(a==='mode'){S.mode=id;if(S.active)S.active.mode=id;persist()}
